@@ -33,6 +33,7 @@ gh pr create \
   --head "$BRANCH" \
   --fill
 
+gh pr merge "$BRANCH" --auto --squash --delete-branch
+
 echo ""
-echo "PR opened. Waiting for CI to pass, then merge with:"
-echo "  gh pr merge $BRANCH --squash --delete-branch"
+echo "PR opened, auto-merge enabled. GitHub will merge once CI (\"test\") passes."
