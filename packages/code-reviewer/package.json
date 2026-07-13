@@ -1,0 +1,24 @@
+{
+  "name": "@corobimy/code-reviewer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An autonomous senior-engineer code-review agent for the corobimy project, built on the OpenRouter Agent SDK.",
+  "bin": {
+    "corobimy-review": "./src/cli.ts"
+  },
+  "scripts": {
+    "review": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openrouter/agent": "^0.1.0",
+    "dotenv": "^16.4.5",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
