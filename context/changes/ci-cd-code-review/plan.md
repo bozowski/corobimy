@@ -371,23 +371,23 @@ confirmation on a real test PR — this is the true end-to-end check for the who
 
 #### Manual
 
-- [x] 2.4 Produces exactly one comment and updates it (no duplicate) on a second run
-- [x] 2.5 Applied label matches the verdict token
-- [x] 2.6 Missing-token case yields `ai-cr:failed` + fallback note (never a silent pass)
+- [x] 2.4 Produces exactly one comment and updates it (no duplicate) on a second run — f3dbef7
+- [x] 2.5 Applied label matches the verdict token — f3dbef7
+- [x] 2.6 Missing-token case yields `ai-cr:failed` + fallback note (never a silent pass) — f3dbef7
 
 ### Phase 3: Workflow + labels + secret
 
 #### Automated
 
-- [x] 3.1 Workflow file exists (`.github/workflows/ai-code-review.yml`)
-- [x] 3.2 Workflow lints clean with `actionlint` (skip if unavailable) — skipped: actionlint not installed; YAML validated via pyyaml
-- [x] 3.3 Trigger + `ai-cr:review` guard present
-- [x] 3.4 `cancel-in-progress` and `fetch-depth: 0` present
+- [x] 3.1 Workflow file exists (`.github/workflows/ai-code-review.yml`) — f3dbef7
+- [x] 3.2 Workflow lints clean with `actionlint` (skip if unavailable) — skipped: actionlint not installed; YAML validated via pyyaml — f3dbef7
+- [x] 3.3 Trigger + `ai-cr:review` guard present — f3dbef7
+- [x] 3.4 `cancel-in-progress` and `fetch-depth: 0` present — f3dbef7
 
 #### Manual
 
-- [x] 3.5 `OPENROUTER_API_KEY` repo secret set (prerequisite)
-- [x] 3.6 Test PR: workflow runs, one comment, correct `ai-cr:*` label applied
-- [x] 3.7 Second commit updates the same comment and re-labels
-- [x] 3.8 Adding `ai-cr:review` re-runs and auto-removes the label
-- [x] 3.9 `test` merge gate and `gh pr merge --auto` behavior unchanged (advisory)
+- [x] 3.5 `OPENROUTER_API_KEY` repo secret set (prerequisite) — f3dbef7
+- [x] 3.6 Test PR: workflow runs, one comment, correct `ai-cr:*` label applied — f3dbef7
+- [x] 3.7 Second commit updates the same comment and re-labels — f3dbef7
+- [x] 3.8 Adding `ai-cr:review` re-runs and auto-removes the label — f3dbef7
+- [x] 3.9 `test` merge gate and `gh pr merge --auto` behavior unchanged (advisory) — f3dbef7
