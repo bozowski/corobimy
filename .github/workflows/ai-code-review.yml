@@ -1,0 +1,62 @@
+name: AI Code Review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  # Required by `gh label create` to define the ai-cr:* labels.
+  issues: write
+
+concurrency:
+  # One review per PR; a new push cancels an in-flight review to bound spend.
+  group: ai-cr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Review PR diff
+    runs-on: ubuntu-latest
+    # Skip fork PRs (no secret access), and on a `labeled` event only run for the
+    # ai-cr:review retry label — normal opened/synchronize/reopened always run.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'labeled' || github.event.label.name == 'ai-cr:review')
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so the reviewer's `git diff --merge-base` against origin/main works.
+          fetch-depth: 0
+
+      - name: Ensure ai-cr:* labels exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create "ai-cr:passed" --color 2ea44f \
+            --description "AI code review passed (advisory)" --force
+          gh label create "ai-cr:failed" --color d73a4a \
+            --description "AI code review found blocking/high issues (advisory)" --force
+          gh label create "ai-cr:review" --color ededed \
+            --description "Add to re-run the AI code review" --force
+
+      - name: Run AI code review
+        uses: ./.github/actions/ai-code-review
+        with:
+          openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-number: ${{ github.event.pull_request.number }}
+          pr-title: ${{ github.event.pull_request.title }}
+          pr-body: ${{ github.event.pull_request.body }}
+          max-steps: "40"
+
+      - name: Remove retry label
+        # Always clear the retry label (even on failure) so it can be re-added.
+        if: ${{ always() && github.event.action == 'labeled' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh pr edit "${{ github.event.pull_request.number }}" --remove-label "ai-cr:review" || true

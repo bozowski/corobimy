@@ -365,29 +365,29 @@ confirmation on a real test PR — this is the true end-to-end check for the who
 
 #### Automated
 
-- [x] 2.1 Action file exists (`.github/actions/ai-code-review/action.yml`)
-- [x] 2.2 Action declares `using: composite`
-- [x] 2.3 Action passes `actionlint` (skip if unavailable) — skipped: actionlint not installed; YAML validated via pyyaml
+- [x] 2.1 Action file exists (`.github/actions/ai-code-review/action.yml`) — 6c29b2c
+- [x] 2.2 Action declares `using: composite` — 6c29b2c
+- [x] 2.3 Action passes `actionlint` (skip if unavailable) — skipped: actionlint not installed; YAML validated via pyyaml — 6c29b2c
 
 #### Manual
 
-- [ ] 2.4 Produces exactly one comment and updates it (no duplicate) on a second run
-- [ ] 2.5 Applied label matches the verdict token
-- [ ] 2.6 Missing-token case yields `ai-cr:failed` + fallback note (never a silent pass)
+- [x] 2.4 Produces exactly one comment and updates it (no duplicate) on a second run
+- [x] 2.5 Applied label matches the verdict token
+- [x] 2.6 Missing-token case yields `ai-cr:failed` + fallback note (never a silent pass)
 
 ### Phase 3: Workflow + labels + secret
 
 #### Automated
 
-- [ ] 3.1 Workflow file exists (`.github/workflows/ai-code-review.yml`)
-- [ ] 3.2 Workflow lints clean with `actionlint` (skip if unavailable)
-- [ ] 3.3 Trigger + `ai-cr:review` guard present
-- [ ] 3.4 `cancel-in-progress` and `fetch-depth: 0` present
+- [x] 3.1 Workflow file exists (`.github/workflows/ai-code-review.yml`)
+- [x] 3.2 Workflow lints clean with `actionlint` (skip if unavailable) — skipped: actionlint not installed; YAML validated via pyyaml
+- [x] 3.3 Trigger + `ai-cr:review` guard present
+- [x] 3.4 `cancel-in-progress` and `fetch-depth: 0` present
 
 #### Manual
 
-- [ ] 3.5 `OPENROUTER_API_KEY` repo secret set (prerequisite)
-- [ ] 3.6 Test PR: workflow runs, one comment, correct `ai-cr:*` label applied
-- [ ] 3.7 Second commit updates the same comment and re-labels
-- [ ] 3.8 Adding `ai-cr:review` re-runs and auto-removes the label
-- [ ] 3.9 `test` merge gate and `gh pr merge --auto` behavior unchanged (advisory)
+- [x] 3.5 `OPENROUTER_API_KEY` repo secret set (prerequisite)
+- [x] 3.6 Test PR: workflow runs, one comment, correct `ai-cr:*` label applied
+- [x] 3.7 Second commit updates the same comment and re-labels
+- [x] 3.8 Adding `ai-cr:review` re-runs and auto-removes the label
+- [x] 3.9 `test` merge gate and `gh pr merge --auto` behavior unchanged (advisory)

@@ -61,3 +61,22 @@ line, so it must appear exactly once as the final line of output.
 - `src/cli.ts` — turns flags into a natural-language review task and prints the result.
 
 Every tool is read-only by design: the agent inspects the code, it never modifies it.
+
+## CI
+
+The `AI Code Review` GitHub Actions workflow (`.github/workflows/ai-code-review.yml`) runs
+this agent on every pull request to `main` via the `.github/actions/ai-code-review`
+composite action. It posts a single sticky review comment and applies exactly one of
+`ai-cr:passed` / `ai-cr:failed`, derived from the review's final `AI-CR-VERDICT:` line.
+
+- **Required secret:** set an `OPENROUTER_API_KEY` **repository secret**
+  (GitHub → Settings → Secrets and variables → Actions). The key is passed to the agent as
+  a plain env var — no `.env` file is used in CI.
+- **Advisory only:** the review never blocks merge; it does not gate the `test` status
+  check or `gh pr merge --auto`.
+- **Retry on demand:** add the `ai-cr:review` label to a PR to re-run the review; the
+  workflow removes the label afterward so it can be re-added.
+- **Fork PRs are skipped:** they can't read the secret, so the workflow does not run for
+  pull requests opened from forks.
+- The three `ai-cr:*` labels are created idempotently by the workflow on first run — no
+  manual setup is needed beyond the secret.
