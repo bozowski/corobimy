@@ -74,8 +74,15 @@ runs:
         BASE_BRANCH="${BASE_REF#origin/}"
         git fetch --no-tags origin "$BASE_BRANCH" --quiet 2>/dev/null || true
 
-        # Thread PR intent into the review as a free-form instruction.
-        INSTRUCTION=$(printf 'PR title: %s\n\nPR description:\n%s' "$PR_TITLE" "$PR_BODY")
+        # Thread PR intent into the review as a free-form instruction. A heredoc
+        # keeps the title/body verbatim — no printf format-string interpretation.
+        INSTRUCTION=$(cat <<EOF
+        PR title: $PR_TITLE
+
+        PR description:
+        $PR_BODY
+        EOF
+        )
 
         # Run the reviewer, capturing stdout ONLY (stderr stays in the job log so it
         # never pollutes the comment or the verdict parse). Do not abort on agent
