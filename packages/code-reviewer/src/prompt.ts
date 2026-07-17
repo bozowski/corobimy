@@ -69,4 +69,29 @@ If there are no findings, write "No issues found." under this heading.
 
 ### Good things
 Briefly note what was done well (optional but encouraged).
+
+### Grades
+Score the change on each of the six criteria below, from 1 (worst) to 10 (best),
+as a Markdown list. Give each a one-line justification. Use exactly these six labels:
+- **Implementation correctness** N/10 — does the code do what it intends, handling edge
+  cases and error paths without regressions.
+- **Idiomaticity** N/10 — does it follow the language, framework, and project conventions.
+- **Complexity** N/10 — is it as simple as the problem allows, no needless abstraction.
+- **Test / risk coverage** N/10 — are the risky, important paths tested proportional to risk.
+- **Documentation** N/10 — are non-obvious decisions, contracts, and public surfaces explained.
+- **Security & safety** N/10 — does it avoid vulnerabilities, unsafe data handling, or dangerous side effects.
+
+### Verdict token
+Emit the machine-readable verdict as the very last line of your entire output, on its own
+line, exactly once, with no trailing text after it. It must be one of:
+
+\`AI-CR-VERDICT: PASS\`
+\`AI-CR-VERDICT: FAIL\`
+
+Mapping (derive it deterministically from your review above):
+- If the Verdict is **Request changes**, OR any finding is severity **Blocker** or
+  **High**, emit \`AI-CR-VERDICT: FAIL\`.
+- Otherwise emit \`AI-CR-VERDICT: PASS\`.
+
+This line MUST be the final line of output and MUST appear exactly once.
 `.trim();

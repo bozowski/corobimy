@@ -42,6 +42,12 @@ npm run review -- --help
 The review is printed to **stdout**; progress and diagnostics go to **stderr**, so you can
 redirect just the review: `npm run review -- --commit <sha> > review.md`.
 
+The review ends with a `### Grades` block scoring the change 1–10 on six criteria
+(implementation correctness, idiomaticity, complexity, test/risk coverage, documentation,
+security & safety) and, as its final line, a machine-readable verdict token —
+`AI-CR-VERDICT: PASS` or `AI-CR-VERDICT: FAIL`. CI keys the pass/fail label off that last
+line, so it must appear exactly once as the final line of output.
+
 ## How it works
 
 - `src/config.ts` — loads `.env`, resolves the repo under review, validates the API key.
