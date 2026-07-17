@@ -1,0 +1,138 @@
+name: AI Code Review
+description: >-
+  Run the corobimy senior-engineer reviewer agent against a PR diff, post a single
+  sticky comment with the review, and apply an ai-cr:passed / ai-cr:failed label.
+  Advisory only — this action never blocks merge.
+
+inputs:
+  openrouter-api-key:
+    description: OpenRouter API key for the reviewer agent.
+    required: true
+  github-token:
+    description: Token used for all gh API calls (comment + label).
+    required: true
+  base-ref:
+    description: Git ref the diff is taken against.
+    required: false
+    default: origin/main
+  model:
+    description: >-
+      OpenRouter model id. Leave blank to use the package default
+      (anthropic/claude-sonnet-4.5).
+    required: false
+    default: ""
+  max-steps:
+    description: Hard ceiling on agent reasoning/tool steps.
+    required: false
+    default: "40"
+  pr-number:
+    description: Pull request number to comment on and label.
+    required: true
+  pr-title:
+    description: PR title, threaded into the review as intent.
+    required: true
+  pr-body:
+    description: PR description, threaded into the review as intent.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Install reviewer dependencies
+      shell: bash
+      working-directory: packages/code-reviewer
+      run: npm ci
+
+    - name: Review PR and post results
+      shell: bash
+      working-directory: packages/code-reviewer
+      env:
+        OPENROUTER_API_KEY: ${{ inputs.openrouter-api-key }}
+        # Empty string falls back to the package default in config.ts.
+        REVIEWER_MODEL: ${{ inputs.model }}
+        REVIEWER_MAX_STEPS: ${{ inputs.max-steps }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        GH_REPO: ${{ github.repository }}
+        BASE_REF: ${{ inputs.base-ref }}
+        PR_NUMBER: ${{ inputs.pr-number }}
+        PR_TITLE: ${{ inputs.pr-title }}
+        PR_BODY: ${{ inputs.pr-body }}
+      run: |
+        set -uo pipefail
+
+        REVIEW_MD="$RUNNER_TEMP/review.md"
+        COMMENT_MD="$RUNNER_TEMP/comment.md"
+        MARKER='<!-- ai-cr-comment -->'
+
+        # Make sure the base ref exists locally for git diff --merge-base.
+        BASE_BRANCH="${BASE_REF#origin/}"
+        git fetch --no-tags origin "$BASE_BRANCH" --quiet 2>/dev/null || true
+
+        # Thread PR intent into the review as a free-form instruction.
+        INSTRUCTION=$(printf 'PR title: %s\n\nPR description:\n%s' "$PR_TITLE" "$PR_BODY")
+
+        # Run the reviewer, capturing stdout ONLY (stderr stays in the job log so it
+        # never pollutes the comment or the verdict parse). Do not abort on agent
+        # failure — a crash still results in an advisory ai-cr:failed below.
+        set +e
+        npm --silent run review -- --quiet --base "$BASE_REF" "$INSTRUCTION" > "$REVIEW_MD"
+        REVIEW_EXIT=$?
+        set -e
+        if [ "$REVIEW_EXIT" -ne 0 ]; then
+          echo "::warning::reviewer exited with status $REVIEW_EXIT" >&2
+        fi
+
+        # Parse the verdict: the last AI-CR-VERDICT: line wins. Token absent (or empty
+        # review) => treat as failed and note it — never silently pass.
+        VERDICT_LINE="$(grep -E '^AI-CR-VERDICT:' "$REVIEW_MD" | tail -n1 || true)"
+        MISSING_TOKEN=0
+        if printf '%s' "$VERDICT_LINE" | grep -q 'PASS'; then
+          LABEL='ai-cr:passed'
+          OPPOSITE='ai-cr:failed'
+        elif printf '%s' "$VERDICT_LINE" | grep -q 'FAIL'; then
+          LABEL='ai-cr:failed'
+          OPPOSITE='ai-cr:passed'
+        else
+          MISSING_TOKEN=1
+          LABEL='ai-cr:failed'
+          OPPOSITE='ai-cr:passed'
+        fi
+        echo "Verdict line: '${VERDICT_LINE:-<none>}' -> $LABEL" >&2
+
+        # Assemble the sticky-comment body.
+        {
+          echo "$MARKER"
+          if [ "$MISSING_TOKEN" -eq 1 ]; then
+            echo "> ⚠️ The reviewer did not emit a machine-readable \`AI-CR-VERDICT:\` line"
+            echo "> (the agent may have failed or its output was truncated). Defaulting to"
+            echo "> **ai-cr:failed** — see the workflow logs. This review is advisory and does"
+            echo "> not block merge."
+            echo
+          fi
+          if [ -s "$REVIEW_MD" ]; then
+            cat "$REVIEW_MD"
+          else
+            echo "_The reviewer produced no output._"
+          fi
+        } > "$COMMENT_MD"
+
+        # Sticky comment: update the existing ai-cr comment if one exists, else create.
+        EXISTING_ID="$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" --paginate \
+          --jq "map(select(.body | contains(\"$MARKER\"))) | .[0].id // empty")"
+        if [ -n "$EXISTING_ID" ]; then
+          gh api --method PATCH "repos/$GH_REPO/issues/comments/$EXISTING_ID" \
+            -F body=@"$COMMENT_MD" >/dev/null
+          echo "Updated sticky comment $EXISTING_ID" >&2
+        else
+          gh pr comment "$PR_NUMBER" --body-file "$COMMENT_MD"
+        fi
+
+        # Label: drop the opposite ai-cr:* label (ignore if absent), then add the derived one.
+        gh pr edit "$PR_NUMBER" --remove-label "$OPPOSITE" 2>/dev/null || true
+        gh pr edit "$PR_NUMBER" --add-label "$LABEL"

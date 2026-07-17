@@ -352,22 +352,22 @@ confirmation on a real test PR — this is the true end-to-end check for the who
 
 #### Automated
 
-- [x] 1.1 Type checking passes: `cd packages/code-reviewer && npm run typecheck`
-- [x] 1.2 Prompt contains the verdict token contract (`grep AI-CR-VERDICT` in prompt.ts)
-- [x] 1.3 Prompt references the six criteria grades (`grep -i Grades` in prompt.ts)
+- [x] 1.1 Type checking passes: `cd packages/code-reviewer && npm run typecheck` — 874a161
+- [x] 1.2 Prompt contains the verdict token contract (`grep AI-CR-VERDICT` in prompt.ts) — 874a161
+- [x] 1.3 Prompt references the six criteria grades (`grep -i Grades` in prompt.ts) — 874a161
 
 #### Manual
 
-- [x] 1.4 Local run ends with a single `AI-CR-VERDICT` line + `### Grades` block of six 1–10 scores
-- [x] 1.5 Verdict token matches the human Verdict
+- [x] 1.4 Local run ends with a single `AI-CR-VERDICT` line + `### Grades` block of six 1–10 scores — 874a161
+- [x] 1.5 Verdict token matches the human Verdict — 874a161
 
 ### Phase 2: Composite action (ai-code-review)
 
 #### Automated
 
-- [ ] 2.1 Action file exists (`.github/actions/ai-code-review/action.yml`)
-- [ ] 2.2 Action declares `using: composite`
-- [ ] 2.3 Action passes `actionlint` (skip if unavailable)
+- [x] 2.1 Action file exists (`.github/actions/ai-code-review/action.yml`)
+- [x] 2.2 Action declares `using: composite`
+- [x] 2.3 Action passes `actionlint` (skip if unavailable) — skipped: actionlint not installed; YAML validated via pyyaml
 
 #### Manual
 
