@@ -49,6 +49,13 @@ runs:
       working-directory: packages/code-reviewer
       run: npm ci
 
+    # The verdict parser runs as compiled JS, so the review step can call it
+    # without a TypeScript loader.
+    - name: Build reviewer
+      shell: bash
+      working-directory: packages/code-reviewer
+      run: npm run build
+
     - name: Review PR and post results
       shell: bash
       working-directory: packages/code-reviewer
@@ -95,22 +102,33 @@ runs:
           echo "::warning::reviewer exited with status $REVIEW_EXIT" >&2
         fi
 
-        # Parse the verdict: the last AI-CR-VERDICT: line wins. Token absent (or empty
-        # review) => treat as failed and note it — never silently pass.
-        VERDICT_LINE="$(grep -E '^AI-CR-VERDICT:' "$REVIEW_MD" | tail -n1 || true)"
+        # Parse the verdict with the tested parser (src/parse.ts) rather than a grep,
+        # so the prompt's contract has exactly one implementation. stdout is exactly
+        # one of PASS / FAIL / MISSING; contract violations go to stderr. Token absent
+        # (or empty review) => treat as failed and note it — never silently pass.
+        VIOLATIONS_TXT="$RUNNER_TEMP/violations.txt"
+        VERDICT="$(node dist/verdict.js "$REVIEW_MD" 2>"$VIOLATIONS_TXT")"
         MISSING_TOKEN=0
-        if printf '%s' "$VERDICT_LINE" | grep -q 'PASS'; then
-          LABEL='ai-cr:passed'
-          OPPOSITE='ai-cr:failed'
-        elif printf '%s' "$VERDICT_LINE" | grep -q 'FAIL'; then
-          LABEL='ai-cr:failed'
-          OPPOSITE='ai-cr:passed'
-        else
-          MISSING_TOKEN=1
-          LABEL='ai-cr:failed'
-          OPPOSITE='ai-cr:passed'
+        case "$VERDICT" in
+          PASS)
+            LABEL='ai-cr:passed'
+            OPPOSITE='ai-cr:failed'
+            ;;
+          FAIL)
+            LABEL='ai-cr:failed'
+            OPPOSITE='ai-cr:passed'
+            ;;
+          *)
+            MISSING_TOKEN=1
+            LABEL='ai-cr:failed'
+            OPPOSITE='ai-cr:passed'
+            ;;
+        esac
+        echo "Verdict: '${VERDICT:-<none>}' -> $LABEL" >&2
+        if [ -s "$VIOLATIONS_TXT" ]; then
+          echo "Output-contract violations:" >&2
+          cat "$VIOLATIONS_TXT" >&2
         fi
-        echo "Verdict line: '${VERDICT_LINE:-<none>}' -> $LABEL" >&2
 
         # Assemble the sticky-comment body.
         {
@@ -126,6 +144,19 @@ runs:
             cat "$REVIEW_MD"
           else
             echo "_The reviewer produced no output._"
+          fi
+          # A readable verdict with a broken contract keeps its verdict, but the
+          # breach is surfaced rather than silently accepted (e.g. a doubled token,
+          # which the previous grep-and-tail parse could not see).
+          if [ -s "$VIOLATIONS_TXT" ]; then
+            echo
+            echo "<details><summary>⚠️ Output-contract violations</summary>"
+            echo
+            echo '```'
+            cat "$VIOLATIONS_TXT"
+            echo '```'
+            echo
+            echo "</details>"
           fi
         } > "$COMMENT_MD"
 

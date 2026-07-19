@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "outDir": "dist",
+    "declaration": true,
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "lib": ["ES2022"],

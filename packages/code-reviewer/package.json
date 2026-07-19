@@ -4,11 +4,37 @@
   "private": true,
   "type": "module",
   "description": "An autonomous senior-engineer code-review agent for the corobimy project, built on the OpenRouter Agent SDK.",
+  "main": "./dist/agent.js",
+  "types": "./dist/agent.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/agent.d.ts",
+      "default": "./dist/agent.js"
+    },
+    "./prompt": {
+      "types": "./dist/prompt.d.ts",
+      "default": "./dist/prompt.js"
+    },
+    "./parse": {
+      "types": "./dist/parse.d.ts",
+      "default": "./dist/parse.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "default": "./dist/config.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "bin": {
-    "corobimy-review": "./src/cli.ts"
+    "corobimy-review": "./src/cli.ts",
+    "corobimy-verdict": "./dist/verdict.js"
   },
   "scripts": {
     "review": "tsx src/cli.ts",
+    "build": "tsc",
+    "test": "npm run build && node --test dist/*.test.js",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
