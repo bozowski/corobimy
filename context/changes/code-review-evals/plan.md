@@ -520,11 +520,11 @@ nothing else depends on the action using them.
 
 #### Automated
 
-- [x] 1.1 Build emits dist/parse.js
-- [x] 1.2 Typecheck passes
-- [x] 1.3 Parser unit tests pass
-- [x] 1.4 CLI still runs unchanged
-- [x] 1.5 Action YAML parses
+- [x] 1.1 Build emits dist/parse.js — 2df0d71
+- [x] 1.2 Typecheck passes — 2df0d71
+- [x] 1.3 Parser unit tests pass — 2df0d71
+- [x] 1.4 CLI still runs unchanged — 2df0d71
+- [x] 1.5 Action YAML parses — 2df0d71
 
 #### Manual
 
@@ -535,10 +535,10 @@ nothing else depends on the action using them.
 
 #### Automated
 
-- [ ] 2.1 Generator runs clean
-- [ ] 2.2 All seven fixtures materialize
-- [ ] 2.3 Each fixture has valid diff and manifest
-- [ ] 2.4 Manifest typechecks
+- [x] 2.1 Generator runs clean
+- [x] 2.2 All seven fixtures materialize
+- [x] 2.3 Each fixture has valid diff and manifest
+- [x] 2.4 Manifest typechecks
 
 #### Manual
 
