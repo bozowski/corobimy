@@ -46,6 +46,7 @@ export const VIOLATION = {
   TOKEN_DUPLICATED: 'token-duplicated',
   TOKEN_NOT_FINAL: 'token-not-final-line',
   GRADE_LABEL_MISSING: 'grade-label-missing',
+  GRADE_NOT_SCORED: 'grade-not-scored',
   SEVERITY_INVALID: 'severity-invalid',
   TOKEN_CONTRADICTS_REVIEW: 'token-contradicts-review',
 } as const;
@@ -65,7 +66,13 @@ export interface Finding {
 export interface Grade {
   /** Label as written. */
   label: string;
-  score: number;
+  /**
+   * 1-10, or `null` when the label was emitted without a number — models
+   * sometimes answer `N/A` on a criterion they judge inapplicable. That is a
+   * different contract breach from omitting the criterion outright, and
+   * conflating the two makes the violation list actively misleading.
+   */
+  score: number | null;
 }
 
 export interface ParsedReview {
@@ -101,6 +108,7 @@ const BARE_CITATION_RE = /(?:^|[\s(])([\w./\\@-]+\.[A-Za-z0-9]+):(\d+)\b/;
 const BRACKET_SEVERITY_RE = /\*{0,2}\[\s*([A-Za-z]+)\s*\]\*{0,2}(?!\()/;
 const BOLD_SEVERITY_RE = /\*\*\s*(Blocker|High|Medium|Low|Nit)\s*\*\*/i;
 const GRADE_RE = /^[\s\-*+\d.)]*\*{0,2}\s*([A-Za-z][A-Za-z0-9 /&_-]*?)\s*\*{0,2}\s*[:\-—–]?\s*(\d{1,2})\s*\/\s*10\b/;
+const LIST_MARKER_RE = /^[\s\-*+\d.)]+/;
 
 /** Lowercase, collapse anything non-alphanumeric to single spaces. */
 function normalize(s: string): string {
@@ -211,11 +219,20 @@ function parseGrades(section: Section | undefined): Grade[] {
   if (!section) return [];
   const grades: Grade[] = [];
   for (const line of section.body) {
-    const match = GRADE_RE.exec(line);
-    if (!match) continue;
-    const label = match[1].trim();
-    if (!label) continue;
-    grades.push({ label, score: Number(match[2]) });
+    const scored = GRADE_RE.exec(line);
+    if (scored) {
+      const label = scored[1].trim();
+      if (label) grades.push({ label, score: Number(scored[2]) });
+      continue;
+    }
+    // No number, but the line may still name a required criterion (`… N/A`).
+    // Matched as a prefix against the canonical labels rather than by a general
+    // label regex: with no `N/10` to anchor against, a lazy pattern happily
+    // matches a single character and reports the criterion as absent.
+    const cleaned = line.replace(LIST_MARKER_RE, '').replace(/\*\*/g, '');
+    const normalizedLine = normalize(cleaned);
+    const named = REQUIRED_GRADE_LABELS.find((l) => normalizedLine.startsWith(normalize(l)));
+    if (named) grades.push({ label: named, score: null });
   }
   return grades;
 }
@@ -296,9 +313,14 @@ export function parseReview(text: string): ParsedReview {
   }
 
   const seenLabels = new Set(grades.map((g) => normalize(g.label)));
+  const unscored = new Set(
+    grades.filter((g) => g.score === null).map((g) => normalize(g.label)),
+  );
   for (const label of REQUIRED_GRADE_LABELS) {
     if (!seenLabels.has(normalize(label))) {
       violations.push(`${VIOLATION.GRADE_LABEL_MISSING}: ${label}`);
+    } else if (unscored.has(normalize(label))) {
+      violations.push(`${VIOLATION.GRADE_NOT_SCORED}: ${label}`);
     }
   }
 

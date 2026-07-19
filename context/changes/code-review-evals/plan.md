@@ -535,10 +535,10 @@ nothing else depends on the action using them.
 
 #### Automated
 
-- [x] 2.1 Generator runs clean
-- [x] 2.2 All seven fixtures materialize
-- [x] 2.3 Each fixture has valid diff and manifest
-- [x] 2.4 Manifest typechecks
+- [x] 2.1 Generator runs clean — 5b25ceb
+- [x] 2.2 All seven fixtures materialize — 5b25ceb
+- [x] 2.3 Each fixture has valid diff and manifest — 5b25ceb
+- [x] 2.4 Manifest typechecks — 5b25ceb
 
 #### Manual
 
@@ -549,9 +549,9 @@ nothing else depends on the action using them.
 
 #### Automated
 
-- [ ] 3.1 Tier 1 runs to completion
-- [ ] 3.2 Baseline passes format and self-consistency on all seven
-- [ ] 3.3 Results written to results/tier1.json
+- [x] 3.1 Tier 1 runs to completion
+- [x] 3.2 Baseline passes format and self-consistency on all seven
+- [x] 3.3 Results written to results/tier1.json
 
 #### Manual
 

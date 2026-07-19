@@ -142,6 +142,25 @@ test('a missing grade label is named in the violation', () => {
   );
 });
 
+test('a grade label present but unscored is distinguished from a missing one', () => {
+  // Observed from claude-sonnet-4.5 on a config-only change: it named the
+  // criterion and refused to score it. "missing" would be the wrong diagnosis.
+  const grades = GRADES.replace(
+    '- **Test / risk coverage** 6/10 — happy path only.',
+    '- **Test / risk coverage** N/A — configuration change, no testable behaviour.',
+  );
+  const result = parseReview(review({ grades }));
+
+  assert.equal(result.grades.length, 6);
+  const unscored = result.grades.find((g) => g.label.includes('Test'));
+  assert.equal(unscored?.score, null);
+  assert.ok(result.violations.some((v) => v === `${VIOLATION.GRADE_NOT_SCORED}: Test / risk coverage`));
+  assert.ok(
+    !result.violations.some((v) => v.startsWith(VIOLATION.GRADE_LABEL_MISSING)),
+    'an unscored label must not also report as missing',
+  );
+});
+
 test('an out-of-vocabulary severity is flagged and leaves severity null', () => {
   const result = parseReview(
     review({
