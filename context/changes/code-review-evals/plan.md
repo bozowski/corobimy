@@ -549,9 +549,9 @@ nothing else depends on the action using them.
 
 #### Automated
 
-- [x] 3.1 Tier 1 runs to completion
-- [x] 3.2 Baseline passes format and self-consistency on all seven
-- [x] 3.3 Results written to results/tier1.json
+- [x] 3.1 Tier 1 runs to completion — 15bfb7d
+- [x] 3.2 Baseline passes format and self-consistency on all seven — 15bfb7d
+- [x] 3.3 Results written to results/tier1.json — 15bfb7d
 
 #### Manual
 
