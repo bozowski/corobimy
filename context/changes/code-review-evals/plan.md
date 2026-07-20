@@ -403,25 +403,36 @@ value used in the results so it is visible in the report.
 
 ---
 
-## Phase 5: Comparison report and advisory workflow
+## Phase 5: Findings note and advisory workflow
+
+> **Amended 2026-07-20, after Phase 4.** Originally "Comparison report and advisory
+> workflow". The report generator has been dropped and replaced with a hand-written
+> findings note, and the workflow narrowed to the baseline. Reason: Phase 4 answered the
+> free-vs-paid question by a route the report cannot express. Free OpenRouter endpoints
+> cap a tool chain at 32 requests (Nvidia: `Worker local total request limit reached`)
+> while this agent needs up to 40, and 13 of 21 free-tier runs were provider errors
+> rather than measurements. A ranked table over that data would present infrastructure
+> failure as model quality, and would imply its winner was usable. The regression-gate
+> half of this phase is unaffected and is now the phase's main deliverable.
 
 ### Overview
 
-Turn two results files into the artifact this change exists to produce.
+Record what Tier 2 established, and wire Tier 1 in as a prompt regression gate.
 
 ### Changes Required
 
-#### 1. Report generator
+#### 1. Findings note
 
-**File**: `packages/evals/src/report.ts`
+**File**: `packages/evals/FINDINGS.md`
 
-**Intent**: Make the free-vs-paid decision readable at a glance.
+**Intent**: Keep the Tier 2 result once the gitignored `results/*.json` are gone.
 
-**Contract**: Reads `results/tier1.json` and `results/tier2.json`, emits Markdown to
-`packages/evals/results/report.md` with one row per model and columns for format-compliance rate,
-self-consistency rate, detection recall over the six defect fixtures, false-positive rate on
-`clean-change`, tool-call viability, and mean steps consumed. Ends with an explicit recommendation
-line naming the best free candidate or stating that none is fit for purpose.
+**Contract**: States the question, the measured answer, and the evidence: the 32-request
+upstream chain cap, the per-model breakdown (7/7 hard errors for gemma; 6/7 upstream
+`ResourceExhausted` for nemotron-ultra; 4/7 zero-tool-call for nemotron-super), and the
+one passing run. Names the reading explicitly — the ceiling is serving infrastructure,
+not model reasoning — and records that the harness remains valid for evaluating any
+future paid model.
 
 #### 2. Advisory workflow
 
@@ -434,8 +445,15 @@ line naming the best free candidate or stating that none is fit for purpose.
 Mirrors the existing reviewer workflow's guards: skip fork PRs (no secret access), per-PR
 `concurrency` with `cancel-in-progress`. Runs **Tier 1 only** — Tier 2 is `workflow_dispatch`-gated
 so it never runs unattended against the daily quota. Node 20, `npm ci` inside `packages/evals`,
-`OPENROUTER_API_KEY` from repo secrets. Posts the report as a sticky comment. **Must be its own
-job, named anything other than `test`** — `scripts/ship.sh:39` gates auto-merge on that name.
+`OPENROUTER_API_KEY` from repo secrets. Posts a sticky comment summarising the run. **Must be its
+own job, named anything other than `test`** — `scripts/ship.sh:39` gates auto-merge on that name.
+
+**Amended**: runs the **baseline only** (`--filter-providers anthropic`), not the full provider
+list. The free candidates are ruled out (see the findings note), so including them would make
+every prompt PR report a majority of failures caused by upstream caps rather than by the change
+under review — the gate would be ignored within a week. Baseline-only is 7 requests and answers
+the question the gate exists for: does the prompt still produce contract-compliant output with
+the model CI actually uses?
 
 #### 3. Documentation
 
@@ -451,16 +469,16 @@ state that the verdict is now parsed by `parseReview()`, not `grep`.
 
 #### Automated Verification
 
-- Report generates from committed sample results: `npm run report`
-- Report contains a row per configured model: `npm run report:verify`
+- Findings note names the upstream chain cap: `grep -q "32" packages/evals/FINDINGS.md`
 - Workflow YAML parses and the job is not named `test`: `python -c "import yaml; d=yaml.safe_load(open('.github/workflows/eval-code-reviewer.yml')); assert 'test' not in d['jobs']"`
+- Workflow runs Tier 1 baseline-only: `grep -q "filter-providers" .github/workflows/eval-code-reviewer.yml`
+- Evals package still typechecks: `cd packages/evals && npm run typecheck`
 
 #### Manual Verification
 
 - Open a PR touching `prompt.ts` and confirm the eval workflow triggers, posts a sticky comment,
   and does **not** appear as a required check or block `gh pr merge --auto`
-- Read the final report and confirm it answers the question plainly: can a free model replace
-  `claude-sonnet-4.5` here, yes or no
+- Read the findings note and confirm it states plainly why no free model was selected
 
 ---
 
@@ -562,26 +580,30 @@ nothing else depends on the action using them.
 
 #### Automated
 
-- [x] 4.1 Budget guard rejects over-quota configuration
-- [x] 4.2 Tier 2 completes for baseline on all seven fixtures
-- [x] 4.3 Tool-call counts recorded non-zero for baseline
-- [x] 4.4 Results written to results/tier2.json
+- [x] 4.1 Budget guard rejects over-quota configuration — 507ec7e
+- [x] 4.2 Tier 2 completes for baseline on all seven fixtures — 507ec7e
+- [x] 4.3 Tool-call counts recorded non-zero for baseline — 507ec7e
+- [x] 4.4 Results written to results/tier2.json — 507ec7e
 
 #### Manual
 
-- [x] 4.5 No fixture repo mutated by a run
-- [x] 4.6 Run stayed inside daily quota per OpenRouter activity page
-- [x] 4.7 Capability classifier fires correctly and not on the baseline
+- [x] 4.5 No fixture repo mutated by a run — 507ec7e
+- [x] 4.6 Run stayed inside daily quota per OpenRouter activity page — 507ec7e
+- [x] 4.7 Capability classifier fires correctly and not on the baseline — 507ec7e
 
-### Phase 5: Comparison report and advisory workflow
+### Phase 5: Findings note and advisory workflow
+
+> Rows amended 2026-07-20 alongside the phase block — the report generator was dropped
+> after Phase 4. See the amendment note in the Phase 5 section for the reasoning.
 
 #### Automated
 
-- [ ] 5.1 Report generates from sample results
-- [ ] 5.2 Report contains a row per configured model
-- [ ] 5.3 Workflow YAML parses and job is not named `test`
+- [x] 5.1 Findings note names the upstream chain cap
+- [x] 5.2 Workflow YAML parses and job is not named `test`
+- [x] 5.3 Workflow runs Tier 1 baseline-only
+- [x] 5.4 Evals package still typechecks
 
 #### Manual
 
-- [ ] 5.4 Eval workflow triggers on prompt.ts PR and stays advisory
-- [ ] 5.5 Report plainly answers the free-vs-paid question
+- [x] 5.5 Eval workflow triggers on prompt.ts PR and stays advisory
+- [x] 5.6 Findings note states plainly why no free model was selected
