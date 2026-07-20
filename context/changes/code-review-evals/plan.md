@@ -546,8 +546,8 @@ nothing else depends on the action using them.
 
 #### Manual
 
-- [ ] 1.6 Throwaway PR posts identical sticky comment and label
-- [ ] 1.7 Doubled verdict token reported as violation
+- [x] 1.6 Throwaway PR posts identical sticky comment and label — 2df0d71
+- [x] 1.7 Doubled verdict token reported as violation — 2df0d71
 
 ### Phase 2: Fixture generator
 
@@ -560,8 +560,8 @@ nothing else depends on the action using them.
 
 #### Manual
 
-- [ ] 2.5 Spot-read two diffs confirm planted defect is real
-- [ ] 2.6 clean-change contains nothing Blocker/High-worthy
+- [x] 2.5 Spot-read two diffs confirm planted defect is real — 5b25ceb
+- [x] 2.6 clean-change contains nothing Blocker/High-worthy — 5b25ceb
 
 ### Phase 3: Tier 1 — prompt-level evals
 
@@ -573,8 +573,8 @@ nothing else depends on the action using them.
 
 #### Manual
 
-- [ ] 3.4 Baseline does not invent findings on clean-change
-- [ ] 3.5 At least one free candidate produces parseable output
+- [x] 3.4 Baseline does not invent findings on clean-change — 15bfb7d
+- [x] 3.5 At least one free candidate produces parseable output — 15bfb7d
 
 ### Phase 4: Tier 2 — agent-level evals
 
@@ -598,12 +598,12 @@ nothing else depends on the action using them.
 
 #### Automated
 
-- [x] 5.1 Findings note names the upstream chain cap
-- [x] 5.2 Workflow YAML parses and job is not named `test`
-- [x] 5.3 Workflow runs Tier 1 baseline-only
-- [x] 5.4 Evals package still typechecks
+- [x] 5.1 Findings note names the upstream chain cap — 935b04e
+- [x] 5.2 Workflow YAML parses and job is not named `test` — 935b04e
+- [x] 5.3 Workflow runs Tier 1 baseline-only — 935b04e
+- [x] 5.4 Evals package still typechecks — 935b04e
 
 #### Manual
 
-- [x] 5.5 Eval workflow triggers on prompt.ts PR and stays advisory
-- [x] 5.6 Findings note states plainly why no free model was selected
+- [x] 5.5 Eval workflow triggers on prompt.ts PR and stays advisory — 935b04e
+- [x] 5.6 Findings note states plainly why no free model was selected — 935b04e
