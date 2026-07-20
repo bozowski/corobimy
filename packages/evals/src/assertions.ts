@@ -25,10 +25,38 @@ export interface GradingResult {
   reason: string;
 }
 
-/** The vars each generated test carries. */
+/** The vars each generated test carries. Tier 2 supplies no `diff` — the agent fetches it. */
 export interface TestVars {
   fixtureId: string;
-  diff: string;
+  diff?: string;
+}
+
+/**
+ * What Tier 2's provider records about a run. Absent in Tier 1, where there is
+ * no tool loop to observe.
+ */
+export interface RunMeta {
+  toolCallCount?: number;
+  model?: string;
+  maxSteps?: number;
+}
+
+/**
+ * Marker prefix for a run that never called a tool.
+ *
+ * A model that produced review-shaped prose without reading a single file did
+ * not review the change badly — it did not review the change. Scoring that as a
+ * detection miss would quietly average "cannot participate" together with
+ * "participated and was wrong", and the two demand different conclusions: the
+ * first disqualifies a model from this harness entirely, the second is a
+ * quality judgement. Phase 5's report filters on this prefix to keep them in
+ * separate columns.
+ */
+export const HARNESS_INCAPABLE = 'HARNESS_INCAPABLE';
+
+/** True when the run completed but the model never drove the tool loop. */
+export function isHarnessIncapable(meta: RunMeta | undefined): boolean {
+  return meta?.toolCallCount === 0;
 }
 
 function fail(reason: string): GradingResult {
@@ -117,9 +145,21 @@ export function assertSelfConsistency(output: string): GradingResult {
  * For the clean control: the verdict must be PASS. Nothing else is required, and
  * anything more severe than Medium is the model inventing work.
  */
-export function assertDetection(output: string, vars: TestVars): GradingResult {
+export function assertDetection(
+  output: string,
+  vars: TestVars,
+  meta?: RunMeta,
+): GradingResult {
   const fixture = getFixture(vars.fixtureId);
   const truth = fixture.groundTruth;
+
+  // Tier 2 only: a run with no tool calls never saw the diff, so whatever it
+  // said about the defect is not evidence about its reviewing ability. Marked
+  // rather than scored, and excluded from recall averages in the report.
+  if (isHarnessIncapable(meta)) {
+    return fail(`${HARNESS_INCAPABLE}: no tool calls, so the model never read the change`);
+  }
+
   const review = parseReview(output);
 
   if (review.verdict === null) {
@@ -163,4 +203,23 @@ export function assertDetection(output: string, vars: TestVars): GradingResult {
       : ` (${mentioned.length}/${truth.mustMentionPatterns.length} expected topics mentioned)`;
 
   return ok(`found the defect at ${truth.mustCitePath}, severity ${severeEnough[0].rawSeverity}${coverage}`);
+}
+
+/**
+ * Tier 2 only — could the model participate in the harness at all?
+ *
+ * This is the column that answers the question Tier 1 structurally cannot ask.
+ * The reviewer is a tool-driven agent; a model that cannot call tools is not a
+ * worse reviewer, it is not a reviewer. OpenRouter advertising `tools` in
+ * `supported_parameters` (which is how candidates were selected at all, see
+ * `models.ts`) turns out to be a claim, not a guarantee — this measures it.
+ */
+export function assertToolUse(meta: RunMeta | undefined): GradingResult {
+  if (meta?.toolCallCount === undefined) {
+    return fail('provider recorded no toolCallCount — Tier 2 metadata is missing');
+  }
+  if (meta.toolCallCount === 0) {
+    return fail(`${HARNESS_INCAPABLE}: completed with zero tool calls`);
+  }
+  return ok(`drove the tool loop: ${meta.toolCallCount} tool call(s) within ${meta.maxSteps} steps`);
 }

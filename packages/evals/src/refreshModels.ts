@@ -7,6 +7,7 @@
 import { envInt } from './env.js';
 import { fetchFreeToolModels, writeSnapshot, type Snapshot } from './models.js';
 import { writeTier1Yaml } from './tier1Config.js';
+import { writeTier2Yaml } from './tier2Config.js';
 
 async function main(): Promise<void> {
   const wanted = envInt('EVAL_CANDIDATE_COUNT', 3);
@@ -27,13 +28,18 @@ async function main(): Promise<void> {
   };
   writeSnapshot(snapshot);
 
+  // Both tiers are regenerated together so they can never disagree about which
+  // models are under comparison.
   writeTier1Yaml(snapshot);
+  writeTier2Yaml(snapshot);
 
   console.log(`\n${all.length} free tool-capable models on the roster; taking ${candidates.length}:`);
   for (const c of candidates) {
     console.log(`  · ${c.id.padEnd(46)} ${c.contextLength?.toLocaleString() ?? '?'} ctx`);
   }
-  console.log(`\nWrote src/candidates.json and promptfooconfig.tier1.yaml.`);
+  console.log(
+    `\nWrote src/candidates.json, promptfooconfig.tier1.yaml and promptfooconfig.tier2.yaml.`,
+  );
 }
 
 main().catch((err) => {

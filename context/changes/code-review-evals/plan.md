@@ -562,16 +562,16 @@ nothing else depends on the action using them.
 
 #### Automated
 
-- [ ] 4.1 Budget guard rejects over-quota configuration
-- [ ] 4.2 Tier 2 completes for baseline on all seven fixtures
-- [ ] 4.3 Tool-call counts recorded non-zero for baseline
-- [ ] 4.4 Results written to results/tier2.json
+- [x] 4.1 Budget guard rejects over-quota configuration
+- [x] 4.2 Tier 2 completes for baseline on all seven fixtures
+- [x] 4.3 Tool-call counts recorded non-zero for baseline
+- [x] 4.4 Results written to results/tier2.json
 
 #### Manual
 
-- [ ] 4.5 No fixture repo mutated by a run
-- [ ] 4.6 Run stayed inside daily quota per OpenRouter activity page
-- [ ] 4.7 Capability classifier fires correctly and not on the baseline
+- [x] 4.5 No fixture repo mutated by a run
+- [x] 4.6 Run stayed inside daily quota per OpenRouter activity page
+- [x] 4.7 Capability classifier fires correctly and not on the baseline
 
 ### Phase 5: Comparison report and advisory workflow
 

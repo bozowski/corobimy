@@ -10,6 +10,8 @@
     "models:refresh": "tsx src/refreshModels.ts",
     "config:write": "tsx src/writeConfig.ts",
     "eval:tier1": "tsx src/runTier1.ts",
+    "eval:tier2": "tsx src/runTier2.ts",
+    "eval:tier2:verify": "tsx src/verifyTier2.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
