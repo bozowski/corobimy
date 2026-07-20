@@ -80,3 +80,21 @@ composite action. It posts a single sticky review comment and applies exactly on
   pull requests opened from forks.
 - The three `ai-cr:*` labels are created idempotently by the workflow on first run — no
   manual setup is needed beyond the secret.
+- **The verdict is parsed, not grepped.** The label comes from `parseReview()`
+  (`src/parse.ts`, exported as `@corobimy/code-reviewer/parse`) via the `corobimy-verdict`
+  bin, not a shell `grep`. That closes a real gap: the old `grep … | tail -n1` accepted a
+  doubled verdict token, which the prompt forbids. A missing token still fails closed to
+  `ai-cr:failed`; a contract violation that still yields a readable verdict keeps its
+  verdict and appends the violation list to the comment.
+
+## Evals
+
+`packages/evals` measures whether this agent's prompt and tool loop actually work, using
+fixtures with declared ground truth. Two things worth knowing from here:
+
+- The `Eval Code Reviewer` workflow re-runs the prompt-level evals whenever `src/prompt.ts`
+  changes, so an edit that breaks the output contract is caught in its own PR. Advisory —
+  it does not gate merge.
+- Free-tier models were evaluated as a replacement for `anthropic/claude-sonnet-4.5` and
+  ruled out. See `packages/evals/FINDINGS.md` — the blocker is upstream request-chain caps,
+  not model quality.

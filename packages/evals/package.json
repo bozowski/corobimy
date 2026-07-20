@@ -1,0 +1,28 @@
+{
+  "name": "@corobimy/evals",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "promptfoo eval suite measuring whether an OpenRouter free-tier model can do the corobimy code-review agent's job.",
+  "scripts": {
+    "fixtures": "tsx fixtures/generate.ts",
+    "fixtures:verify": "tsx fixtures/verify.ts",
+    "models:refresh": "tsx src/refreshModels.ts",
+    "config:write": "tsx src/writeConfig.ts",
+    "eval:tier1": "tsx src/runTier1.ts",
+    "eval:tier2": "tsx src/runTier2.ts",
+    "eval:tier2:verify": "tsx src/verifyTier2.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@corobimy/code-reviewer": "file:../code-reviewer",
+    "dotenv": "^16.4.5",
+    "promptfoo": "^0.121.19",
+    "yaml": "^2.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

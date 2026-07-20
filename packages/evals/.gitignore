@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.local
+dist/
+*.log
+
+# Fixtures are generated from fixtures/cases/*.ts — never committed.
+fixtures/.out/
+
+# Eval output. results/*.sample.json is committed as report input; live runs are not.
+results/*.json
+!results/*.sample.json

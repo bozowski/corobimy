@@ -1,0 +1,126 @@
+name: Eval Code Reviewer
+
+# Advisory prompt regression gate. The reviewer's CI labelling depends on the
+# output contract in prompt.ts; this re-runs Tier 1 whenever that contract or the
+# suite around it changes, so a prompt edit that breaks the format is caught in
+# the PR that makes it rather than on the next real review.
+#
+# Tier 1 only, and baseline only. Tier 2 drives the full agent tool loop and is
+# far too expensive to run unattended, so it stays manual. The free candidates
+# are excluded deliberately — see packages/evals/FINDINGS.md; they fail on
+# upstream chain caps, and reporting those failures on every prompt PR would
+# train everyone to ignore this comment.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "packages/code-reviewer/src/prompt.ts"
+      - "packages/evals/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: eval-cr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Must not be named `test` — scripts/ship.sh gates auto-merge on that check
+  # name, and this job is advisory. Naming it `test` would silently make a
+  # flaky, spend-dependent eval a merge blocker.
+  eval:
+    name: Tier 1 prompt evals (advisory)
+    runs-on: ubuntu-latest
+    # Fork PRs cannot read secrets, so the run would fail for a reason unrelated
+    # to the change. Skip cleanly instead.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # No workspaces in this repo; each package installs in place.
+      - name: Install reviewer
+        working-directory: packages/code-reviewer
+        run: npm ci
+
+      # The evals import the reviewer's compiled output, not its TypeScript.
+      - name: Build reviewer
+        working-directory: packages/code-reviewer
+        run: npm run build
+
+      - name: Install evals
+        working-directory: packages/evals
+        run: npm ci
+
+      - name: Generate fixtures
+        working-directory: packages/evals
+        run: npm run fixtures
+
+      - name: Verify fixtures
+        working-directory: packages/evals
+        run: npm run fixtures:verify
+
+      - name: Run Tier 1 (baseline only)
+        id: tier1
+        working-directory: packages/evals
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        # 7 requests. The runner exits 0 even when assertions fail — a failing
+        # grade is the measurement, not a broken run — so the summary below is
+        # what carries the signal.
+        run: npm run eval:tier1 -- --filter-providers anthropic
+
+      - name: Summarise
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        working-directory: packages/evals
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- eval-cr-comment -->'
+          {
+            echo "$marker"
+            echo "## Prompt eval (Tier 1, baseline) — advisory"
+            echo ""
+            if [ -f results/tier1.json ]; then
+              node -e '
+                const d = JSON.parse(require("fs").readFileSync("results/tier1.json", "utf8"));
+                const rows = Array.isArray(d.results) ? d.results : d.results.results;
+                const seen = new Map();
+                for (const r of rows) {
+                  for (const c of r.gradingResult?.componentResults ?? []) {
+                    const m = c.assertion?.metric ?? "other";
+                    const s = seen.get(m) ?? { pass: 0, total: 0 };
+                    s.total++; if (c.pass) s.pass++;
+                    seen.set(m, s);
+                  }
+                }
+                console.log("| Metric | Passed |");
+                console.log("| --- | --- |");
+                for (const [m, s] of seen) console.log(`| ${m} | ${s.pass}/${s.total} |`);
+              '
+            else
+              echo "No results produced — the eval run did not complete."
+            fi
+            echo ""
+            echo "_Advisory only: this check never blocks merge. "
+            echo "Free-tier candidates are excluded deliberately — see \`packages/evals/FINDINGS.md\`._"
+          } > comment.md
+
+          # Sticky: update the existing comment rather than adding one per push.
+          existing=$(gh pr view "$PR" --json comments \
+            --jq ".comments[] | select(.body | contains(\"$marker\")) | .url" | head -n1)
+          if [ -n "$existing" ]; then
+            gh pr comment "$PR" --edit-last --body-file comment.md
+          else
+            gh pr comment "$PR" --body-file comment.md
+          fi
