@@ -1,7 +1,7 @@
 ---
 change_id: visit-status
 title: Visit status on saved attractions (want-to-go / been-there)
-status: implementing
+status: implemented
 created: 2026-07-22
 updated: 2026-07-22
 archived_at: null

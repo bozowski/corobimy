@@ -473,11 +473,11 @@ Rollback is a plain `migrate attractions 0002`; the dropped column loses only st
 
 #### Automated
 
-- [x] 4.1 All Playwright specs pass including the two pre-existing ones (`npx playwright test`)
-- [x] 4.2 Django tests still green (`uv run python manage.py test`)
-- [x] 4.3 Lint passes (`uv run ruff check .`)
+- [x] 4.1 All Playwright specs pass including the two pre-existing ones (`npx playwright test`) — 18a54da
+- [x] 4.2 Django tests still green (`uv run python manage.py test`) — 18a54da
+- [x] 4.3 Lint passes (`uv run ruff check .`) — 18a54da
 
 #### Manual
 
-- [x] 4.4 New spec passes against a fresh DB seeded with `loaddata initial_attractions`
-- [x] 4.5 Roadmap S-07 row reads correctly and S-05 shows `done`
+- [x] 4.4 New spec passes against a fresh DB seeded with `loaddata initial_attractions` — 18a54da
+- [x] 4.5 Roadmap S-07 row reads correctly and S-05 shows `done` — 18a54da
