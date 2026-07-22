@@ -1,9 +1,10 @@
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 
 from attractions.filters import AttractionFilter
-from attractions.models import Attraction, UserSavedAttraction
+from attractions.models import Attraction, UserSavedAttraction, VisitStatus
 
 User = get_user_model()
 
@@ -21,6 +22,34 @@ class AttractionModelTest(TestCase):
         make_attraction("Zebra Place")
         make_attraction("Apple Park")
         self.assertEqual(Attraction.objects.first().name, "Apple Park")
+
+
+class VisitStatusModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.attraction = make_attraction("Visit Status Attraction")
+        cls.user = User.objects.create_user("visitstatususer", password="testpass123!")
+
+    def test_default_status_is_want_to_go(self):
+        saved = UserSavedAttraction.objects.create(user=self.user, attraction=self.attraction)
+        saved.refresh_from_db()
+        self.assertEqual(saved.visit_status, VisitStatus.WANT_TO_GO)
+
+    def test_invalid_status_raises_integrity_error(self):
+        # choices= alone would let this through — the CheckConstraint is what rejects it.
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            UserSavedAttraction.objects.create(
+                user=self.user,
+                attraction=self.attraction,
+                visit_status="bogus",
+            )
+
+    def test_valid_status_round_trips(self):
+        saved = UserSavedAttraction.objects.create(user=self.user, attraction=self.attraction)
+        saved.visit_status = VisitStatus.BEEN_THERE
+        saved.save(update_fields=["visit_status"])
+        saved.refresh_from_db()
+        self.assertEqual(saved.visit_status, VisitStatus.BEEN_THERE)
 
 
 class AttractionListViewTest(TestCase):

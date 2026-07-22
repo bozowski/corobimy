@@ -24,6 +24,10 @@ dev = [
 [tool.ruff]
 line-length = 119
 exclude = ["*/migrations/*"]
+# Files passed directly to Ruff are analyzed regardless of `exclude` unless this
+# is set. lefthook runs `ruff check {staged_files}` (explicit paths), so without
+# force-exclude the migrations exclude above never applies in the pre-commit gate.
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
