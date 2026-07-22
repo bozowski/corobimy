@@ -438,36 +438,36 @@ Rollback is a plain `migrate attractions 0002`; the dropped column loses only st
 
 #### Automated
 
-- [x] 2.1 All tests pass including `VisitStatusViewTest` (`uv run python manage.py test`)
-- [x] 2.2 System check passes (`uv run python manage.py check`)
-- [x] 2.3 Lint passes (`uv run ruff check .`)
+- [x] 2.1 All tests pass including `VisitStatusViewTest` (`uv run python manage.py test`) — 746c1b9
+- [x] 2.2 System check passes (`uv run python manage.py check`) — 746c1b9
+- [x] 2.3 Lint passes (`uv run ruff check .`) — 746c1b9
 
 #### Manual
 
-- [x] 2.4 HTMX POST with `visit_status=been-there` returns fragment with "Been there" active; DB updated
-- [x] 2.5 POST with an unrecognised value → 400, row unchanged
-- [x] 2.6 POST against another user's save → 404, row unchanged
-- [x] 2.7 Anonymous POST → 302 to `/accounts/login/?next=...`
-- [x] 2.8 GET on the endpoint → 405
+- [x] 2.4 HTMX POST with `visit_status=been-there` returns fragment with "Been there" active; DB updated — 746c1b9
+- [x] 2.5 POST with an unrecognised value → 400, row unchanged — 746c1b9
+- [x] 2.6 POST against another user's save → 404, row unchanged — 746c1b9
+- [x] 2.7 Anonymous POST → 302 to `/accounts/login/?next=...` — 746c1b9
+- [x] 2.8 GET on the endpoint → 405 — 746c1b9
 
 ### Phase 3: Feed Context Wiring
 
 #### Automated
 
-- [ ] 3.1 All tests pass including the three pre-existing HTMX partial tests (`uv run python manage.py test`)
-- [ ] 3.2 System check passes (`uv run python manage.py check`)
-- [ ] 3.3 Lint passes (`uv run ruff check .`)
+- [x] 3.1 All tests pass including the three pre-existing HTMX partial tests (`uv run python manage.py test`)
+- [x] 3.2 System check passes (`uv run python manage.py check`)
+- [x] 3.3 Lint passes (`uv run ruff check .`)
 
 #### Manual
 
-- [ ] 3.4 Freshly saved card shows "Want to go" active
-- [ ] 3.5 Clicking "Been there" swaps in place, no reload; reload confirms persistence
-- [ ] 3.6 Load-more appended cards show correct status
-- [ ] 3.7 Filter swap shows correct status
-- [ ] 3.8 Unsaved cards show only "Save" — no status control
-- [ ] 3.9 Anonymous browse renders no status control and no errors
-- [ ] 3.10 Second user sees independent status for the same attraction
-- [ ] 3.11 No regression in save, unsave, filter, load-more, empty state, category display
+- [x] 3.4 Freshly saved card shows "Want to go" active
+- [x] 3.5 Clicking "Been there" swaps in place, no reload; reload confirms persistence
+- [x] 3.6 Load-more appended cards show correct status
+- [x] 3.7 Filter swap shows correct status
+- [x] 3.8 Unsaved cards show only "Save" — no status control
+- [x] 3.9 Anonymous browse renders no status control and no errors
+- [x] 3.10 Second user sees independent status for the same attraction
+- [x] 3.11 No regression in save, unsave, filter, load-more, empty state, category display
 
 ### Phase 4: E2E Spec and Foundation Update
 

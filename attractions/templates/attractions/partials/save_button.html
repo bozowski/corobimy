@@ -1,5 +1,8 @@
 {% if attraction.pk in saved_pks %}
-  {% with active_status=visit_status|default:'want-to-go' %}
+  {# explicit visit_status (status response) wins; else the feed annotation; else the default. #}
+  {# firstof, not a chained default: it resolves with ignore_failures, so call sites that #}
+  {# pass an Attraction carrying no saved_visit_status attribute do not raise. #}
+  {% firstof visit_status attraction.saved_visit_status 'want-to-go' as active_status %}
     <div class="flex gap-2 mb-2" role="group" aria-label="Visit status">
       <button
         hx-post="{% url 'attraction-status' attraction.pk %}"
@@ -20,7 +23,6 @@
         class="text-xs px-2 py-1 rounded border cursor-pointer transition-colors {% if active_status == 'been-there' %}bg-blue-600 text-white border-blue-600{% else %}bg-white text-gray-600 border-gray-300 hover:bg-gray-50{% endif %}"
       >Been there</button>
     </div>
-  {% endwith %}
   <button
     hx-post="{% url 'attraction-unsave' attraction.pk %}"
     hx-target="#save-btn-{{ attraction.pk }}"

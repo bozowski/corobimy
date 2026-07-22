@@ -20,11 +20,16 @@ def attraction_list(request):
     page_attractions = list(qs[offset : offset + PAGE_SIZE])
     if request.user.is_authenticated:
         page_pks = [a.pk for a in page_attractions]
-        saved_pks = set(
+        status_by_pk = dict(
             UserSavedAttraction.objects.filter(user=request.user, attraction_id__in=page_pks).values_list(
-                "attraction_id", flat=True
+                "attraction_id", "visit_status"
             )
         )
+        saved_pks = set(status_by_pk)
+        # Django templates cannot subscript a dict by a variable key, so per-card status
+        # rides on the instance. page_attractions is already a list, so this survives.
+        for attraction in page_attractions:
+            attraction.saved_visit_status = status_by_pk.get(attraction.pk)
     else:
         saved_pks = set()
     context = {

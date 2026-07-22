@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.test import TestCase
@@ -11,6 +13,28 @@ User = get_user_model()
 
 def make_attraction(name, category="culture", description="Test description"):
     return Attraction.objects.create(name=name, category=category, description=description)
+
+
+STATUS_BUTTON_RE = re.compile(
+    r'hx-post="[^"]*/attractions/(?P<pk>\d+)/status/".*?aria-pressed="(?P<pressed>\w+)".*?>(?P<label>[^<]+)</button>',
+    re.S,
+)
+
+
+def active_status_labels(response):
+    """Map attraction pk -> the status button label currently marked aria-pressed="true"."""
+    html = response.content.decode()
+    return {
+        int(m.group("pk")): m.group("label").strip()
+        for m in STATUS_BUTTON_RE.finditer(html)
+        if m.group("pressed") == "true"
+    }
+
+
+def rendered_status_pks(response):
+    """Every attraction pk that rendered a status control at all."""
+    html = response.content.decode()
+    return {int(m.group("pk")) for m in STATUS_BUTTON_RE.finditer(html)}
 
 
 class AttractionModelTest(TestCase):
@@ -175,12 +199,26 @@ class UserSaveIsolationTest(TestCase):
         cls.attraction = make_attraction("Isolation Test Attraction")
         cls.user_a = User.objects.create_user("isolation_user_a", password="testpass123!")
         cls.user_b = User.objects.create_user("isolation_user_b", password="testpass123!")
-        UserSavedAttraction.objects.create(user=cls.user_a, attraction=cls.attraction)
+        UserSavedAttraction.objects.create(
+            user=cls.user_a, attraction=cls.attraction, visit_status=VisitStatus.BEEN_THERE
+        )
 
     def test_user_b_context_excludes_user_a_saves(self):
         self.client.force_login(self.user_b)
         response = self.client.get(reverse("attraction-list"))
         self.assertNotIn(self.attraction.pk, response.context["saved_pks"])
+
+    def test_user_b_does_not_see_user_a_visit_status(self):
+        self.client.force_login(self.user_b)
+        response = self.client.get(reverse("attraction-list"))
+        by_pk = {a.pk: a.saved_visit_status for a in response.context["attractions"]}
+        self.assertIsNone(by_pk[self.attraction.pk])
+        self.assertNotIn(self.attraction.pk, rendered_status_pks(response))
+
+    def test_user_a_still_sees_own_visit_status(self):
+        self.client.force_login(self.user_a)
+        response = self.client.get(reverse("attraction-list"))
+        self.assertEqual(active_status_labels(response)[self.attraction.pk], "Been there")
 
 
 class UnsaveViewTest(TestCase):
@@ -228,6 +266,70 @@ class UnsaveViewTest(TestCase):
         url = reverse("attraction-unsave", args=[self.attraction.pk])
         response = self.client.post(url)
         self.assertRedirects(response, reverse("attraction-list"))
+
+
+class FeedVisitStatusTest(TestCase):
+    """The feed must render each saved card's current status across all three render paths."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user("feedstatususer", password="testpass123!")
+        # Eight so that ?offset=6 yields a real second page.
+        cls.attractions = [make_attraction(f"Feed Culture {i:02d}") for i in range(8)]
+        cls.been_there = cls.attractions[0]
+        cls.want_to_go = cls.attractions[1]
+        cls.unsaved = cls.attractions[2]
+        cls.second_page = cls.attractions[7]
+        UserSavedAttraction.objects.create(
+            user=cls.user, attraction=cls.been_there, visit_status=VisitStatus.BEEN_THERE
+        )
+        UserSavedAttraction.objects.create(user=cls.user, attraction=cls.want_to_go)
+        UserSavedAttraction.objects.create(
+            user=cls.user, attraction=cls.second_page, visit_status=VisitStatus.BEEN_THERE
+        )
+
+    def test_full_page_renders_each_saved_status(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("attraction-list"))
+        labels = active_status_labels(response)
+        self.assertEqual(labels[self.been_there.pk], "Been there")
+        self.assertEqual(labels[self.want_to_go.pk], "Want to go")
+
+    def test_unsaved_card_renders_no_status_control(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("attraction-list"))
+        self.assertNotIn(self.unsaved.pk, rendered_status_pks(response))
+
+    def test_context_annotates_saved_visit_status(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("attraction-list"))
+        by_pk = {a.pk: a.saved_visit_status for a in response.context["attractions"]}
+        self.assertEqual(by_pk[self.been_there.pk], VisitStatus.BEEN_THERE)
+        self.assertEqual(by_pk[self.want_to_go.pk], VisitStatus.WANT_TO_GO)
+        self.assertIsNone(by_pk[self.unsaved.pk])
+
+    def test_htmx_filter_swap_renders_status(self):
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse("attraction-list") + "?category=culture",
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertTemplateUsed(response, "attractions/partials/filter_results.html")
+        self.assertEqual(active_status_labels(response)[self.been_there.pk], "Been there")
+
+    def test_htmx_load_more_renders_status(self):
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse("attraction-list") + "?offset=6",
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertTemplateUsed(response, "attractions/partials/cards_append.html")
+        self.assertEqual(active_status_labels(response)[self.second_page.pk], "Been there")
+
+    def test_anonymous_feed_renders_no_status_control(self):
+        response = self.client.get(reverse("attraction-list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(rendered_status_pks(response), set())
 
 
 class VisitStatusViewTest(TestCase):
