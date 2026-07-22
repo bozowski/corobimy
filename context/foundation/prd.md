@@ -81,8 +81,9 @@ A Kraków resident looking for something to do on a free evening or weekend. The
   > Socrates: History view is most valuable for returning/local users; tourists with short trips gain little from it. Demoted to nice-to-have. Saved attractions are still persisted — the history screen is a v2 feature.
 
 ### Content
-- FR-009: Operator can manually trigger a refresh of Kraków attraction listings from local websites. Priority: must-have
+- FR-009: Operator can manually trigger a refresh of Kraków attraction listings from local websites. Priority: ~~must-have~~ → **deferred to v2**
   > Socrates: Automated scraping is fragile (site structure changes, bot blocking). For MVP, a manual operator trigger is safer. Automated periodic refresh is a v2 capability.
+  > Resolved 2026-07-22: even the manual trigger is deferred. The MVP corpus is a hand-curated seed fixture refreshed by editing `attractions/fixtures/initial_attractions.json` and re-running `loaddata` — no in-app refresh action ships. See §Business Logic → "MVP scope: manual seeding is the accepted implementation".
 
 ## Non-Functional Requirements
 
@@ -96,6 +97,16 @@ The app assigns each Kraków attraction a category tag (family / couples / sport
 Kraków attractions are sourced from local websites and assigned one or more category tags based on their content. When a user sets a preference filter, they see only attractions tagged with their chosen category. When no filter is set, all available tagged attractions are shown. The categorization is the sole decision the product makes for the user — it does not rank, score, or further personalize beyond the user's explicit category choice.
 
 The attraction corpus is populated and refreshed through an operator-initiated process. The app reads from the current corpus; it does not schedule or trigger refreshes autonomously.
+
+### MVP scope: manual seeding is the accepted implementation
+
+**Resolved 2026-07-22.** For the MVP, "sourced from local websites and assigned category tags" is satisfied by a **hand-curated seed fixture** — `attractions/fixtures/initial_attractions.json`, loaded via `manage.py loaddata`. Categorization is performed by the operator when authoring the fixture, not by an AI pipeline at runtime. This is the accepted scope, not a gap.
+
+This closes the day-1 fallback already sanctioned under FR-004: the seed guarantees a non-empty, correctly-tagged feed before any ingestion pipeline exists, and it removes the MVP's dependency on scraping third-party sites that can change structure or block bots. The user-facing behaviour described above is unchanged — the filter still returns only attractions tagged with the chosen category, and the app still makes no ranking or personalization decision.
+
+What this defers to v2: automated sourcing from local websites, AI-assisted categorization, and any operator-facing refresh UI (see FR-009). The `Attraction` model and `CATEGORY_CHOICES` are the stable contract between the current fixture and any future pipeline — an ingestion process can populate the same table without a schema change.
+
+The Success Criteria guardrail on stale listings is met operationally for the MVP: correcting a closed or moved venue means editing the fixture and re-running `loaddata`, which is acceptable at a 12-record corpus and becomes the first thing automation must replace as the corpus grows.
 
 ## Access Control
 
