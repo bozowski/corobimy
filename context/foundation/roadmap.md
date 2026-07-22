@@ -35,8 +35,9 @@ The north star — the smallest end-to-end slice whose delivery proves the produ
 | S-01 | attraction-browse-feed    | browse and filter Kraków attractions without signing in                               | F-01          | FR-003, FR-004                 | done        |
 | S-02 | browse-first-save         | save an attraction; if anonymous, complete auth gate without losing the selection     | S-01          | FR-001, FR-002, FR-005, US-01  | done     |
 | S-03 | operator-content-refresh  | (operator) manually trigger a refresh of Kraków attraction listings                   | S-01          | FR-009                         | blocked  |
-| S-05 | login-logout-button       | see their auth state and log in or out from any page via a persistent header           | S-02          | FR-001, FR-002                 | new      |
+| S-05 | login-logout-button       | see their auth state and log in or out from any page via a persistent header           | S-02          | FR-001, FR-002                 | done     |
 | S-06 | unsave-attraction         | remove a previously saved attraction from the browse feed                             | S-02          | FR-005                         | done     |
+| S-07 | visit-status              | mark a saved attraction as "want to go" or "been there"                               | S-02          | FR-008 (partial)               | done     |
 
 ## Streams
 
@@ -111,7 +112,7 @@ What's already in place in the codebase as of 2026-05-29 (auto-researched + user
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Low — purely a template change to `base.html`; all auth infrastructure exists. One non-obvious constraint: Django 6.0.5 `LogoutView` requires POST (a plain anchor link returns 405).
-- **Status:** new
+- **Status:** done
 
 ### S-06: Unsave attraction
 
@@ -123,6 +124,19 @@ What's already in place in the codebase as of 2026-05-29 (auto-researched + user
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Low — purely additive on top of the existing save infrastructure. No model changes or migrations required.
+- **Status:** done
+
+### S-07: Visit status on saved attractions
+
+- **Outcome:** a logged-in user can mark any attraction they have saved as "Want to go" or "Been there" via a two-button toggle on the card — HTMX swaps the control in place and the choice persists across sessions.
+- **Change ID:** visit-status
+- **PRD refs:** FR-008 (partial)
+- **Prerequisites:** S-02 (UserSavedAttraction model, saved_pks context, save_button partial)
+- **Parallel with:** S-03
+- **Blockers:** —
+- **Unknowns:** —
+- **Ref note:** FR-008 describes a *history view* of previously selected attractions. This slice ships the status *field* and its edit path only — the deliberate but partial reading of that ref. The history view itself remains unbuilt and deserves its own slice.
+- **Risk:** Low-to-moderate. The first Update operation on a user-owned record in this codebase (create/read/delete already existed) and the first view to validate a POST body. The regression surface is the feed's view→template contract, which both card partials consume.
 - **Status:** done
 
 ### S-03: Operator attraction refresh
@@ -146,8 +160,9 @@ What's already in place in the codebase as of 2026-05-29 (auto-researched + user
 | S-01       | attraction-browse-feed   | Browse and filter Kraków attractions (anonymous)    | —                     | Done — impl-reviewed 2026-06-04 |
 | S-02       | browse-first-save        | Save attraction with browse-first auth gate         | —                     | Done — impl-reviewed + tests green 2026-06-12 |
 | S-06       | unsave-attraction        | Unsave a previously saved attraction (HTMX in-place) | —                    | Done — impl-reviewed 2026-06-18 (COR-11) |
+| S-05       | login-logout-button      | Persistent header with login/logout auth state      | —                     | Done — shipped 2026-06-14 |
+| S-07       | visit-status             | Want-to-go / been-there status on saved attractions | —                     | Done — tests green 2026-07-22 |
 | S-03       | operator-content-refresh | Operator manual attraction data refresh             | no                    | Blocked — resolve content acquisition Unknown first |
-| S-05       | login-logout-button      | Persistent header with login/logout auth state      | yes                   | Ready for planning + implementation |
 
 ## Open Roadmap Questions
 
@@ -171,4 +186,6 @@ What's already in place in the codebase as of 2026-05-29 (auto-researched + user
 | F-01 | railway-deploy-skeleton | Django live on Railway, Postgres wired, /health/ endpoint, errors logged to stdout    | 2026-05-30 |
 | S-01 | attraction-browse-feed  | Anonymous browse + HTMX category filter + load-more, 12 seeded Kraków attractions     | 2026-06-04 |
 | S-02 | browse-first-save       | Save attraction with browse-first auth gate; critical-path tests green                | 2026-06-12 |
+| S-05 | login-logout-button     | Persistent header with auth state, login link, and POST logout button                 | 2026-06-14 |
 | S-06 | unsave-attraction       | HTMX in-place unsave; save_button partial; @require_POST guard; impl-reviewed (COR-11) | 2026-06-18 |
+| S-07 | visit-status            | want-to-go / been-there field, owner-scoped edit endpoint, CheckConstraint, toggle UI | 2026-07-22 |

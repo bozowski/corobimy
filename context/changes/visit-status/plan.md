@@ -454,30 +454,30 @@ Rollback is a plain `migrate attractions 0002`; the dropped column loses only st
 
 #### Automated
 
-- [x] 3.1 All tests pass including the three pre-existing HTMX partial tests (`uv run python manage.py test`)
-- [x] 3.2 System check passes (`uv run python manage.py check`)
-- [x] 3.3 Lint passes (`uv run ruff check .`)
+- [x] 3.1 All tests pass including the three pre-existing HTMX partial tests (`uv run python manage.py test`) — dc4003b
+- [x] 3.2 System check passes (`uv run python manage.py check`) — dc4003b
+- [x] 3.3 Lint passes (`uv run ruff check .`) — dc4003b
 
 #### Manual
 
-- [x] 3.4 Freshly saved card shows "Want to go" active
-- [x] 3.5 Clicking "Been there" swaps in place, no reload; reload confirms persistence
-- [x] 3.6 Load-more appended cards show correct status
-- [x] 3.7 Filter swap shows correct status
-- [x] 3.8 Unsaved cards show only "Save" — no status control
-- [x] 3.9 Anonymous browse renders no status control and no errors
-- [x] 3.10 Second user sees independent status for the same attraction
-- [x] 3.11 No regression in save, unsave, filter, load-more, empty state, category display
+- [x] 3.4 Freshly saved card shows "Want to go" active — dc4003b
+- [x] 3.5 Clicking "Been there" swaps in place, no reload; reload confirms persistence — dc4003b
+- [x] 3.6 Load-more appended cards show correct status — dc4003b
+- [x] 3.7 Filter swap shows correct status — dc4003b
+- [x] 3.8 Unsaved cards show only "Save" — no status control — dc4003b
+- [x] 3.9 Anonymous browse renders no status control and no errors — dc4003b
+- [x] 3.10 Second user sees independent status for the same attraction — dc4003b
+- [x] 3.11 No regression in save, unsave, filter, load-more, empty state, category display — dc4003b
 
 ### Phase 4: E2E Spec and Foundation Update
 
 #### Automated
 
-- [ ] 4.1 All Playwright specs pass including the two pre-existing ones (`npx playwright test`)
-- [ ] 4.2 Django tests still green (`uv run python manage.py test`)
-- [ ] 4.3 Lint passes (`uv run ruff check .`)
+- [x] 4.1 All Playwright specs pass including the two pre-existing ones (`npx playwright test`)
+- [x] 4.2 Django tests still green (`uv run python manage.py test`)
+- [x] 4.3 Lint passes (`uv run ruff check .`)
 
 #### Manual
 
-- [ ] 4.4 New spec passes against a fresh DB seeded with `loaddata initial_attractions`
-- [ ] 4.5 Roadmap S-07 row reads correctly and S-05 shows `done`
+- [x] 4.4 New spec passes against a fresh DB seeded with `loaddata initial_attractions`
+- [x] 4.5 Roadmap S-07 row reads correctly and S-05 shows `done`
