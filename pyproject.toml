@@ -41,4 +41,5 @@ pytest_add_cli_args_test_selection = [
     "attractions/tests.py::SaveAuthGateTest",
     "attractions/tests.py::UserSaveIsolationTest",
     "attractions/tests.py::SaveAcrossAuthTest::test_login_path_save_persists",
+    "attractions/tests.py::VisitStatusViewTest",
 ]

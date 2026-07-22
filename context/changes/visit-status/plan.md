@@ -423,32 +423,32 @@ Rollback is a plain `migrate attractions 0002`; the dropped column loses only st
 
 #### Automated
 
-- [x] 1.1 No missing migrations (`uv run python manage.py makemigrations --check --dry-run`)
-- [x] 1.2 Migration applies cleanly (`uv run python manage.py migrate`)
-- [x] 1.3 System check passes (`uv run python manage.py check`)
-- [x] 1.4 All tests pass including `VisitStatusModelTest` (`uv run python manage.py test`)
-- [x] 1.5 Lint passes (`uv run ruff check .`)
+- [x] 1.1 No missing migrations (`uv run python manage.py makemigrations --check --dry-run`) — 4cca7d1
+- [x] 1.2 Migration applies cleanly (`uv run python manage.py migrate`) — 4cca7d1
+- [x] 1.3 System check passes (`uv run python manage.py check`) — 4cca7d1
+- [x] 1.4 All tests pass including `VisitStatusModelTest` (`uv run python manage.py test`) — 4cca7d1
+- [x] 1.5 Lint passes (`uv run ruff check .`) — 4cca7d1
 
 #### Manual
 
-- [x] 1.6 Pre-existing save reads `visit_status == "want-to-go"` after migration
-- [x] 1.7 Direct ORM write of an invalid status raises `IntegrityError`
+- [x] 1.6 Pre-existing save reads `visit_status == "want-to-go"` after migration — 4cca7d1
+- [x] 1.7 Direct ORM write of an invalid status raises `IntegrityError` — 4cca7d1
 
 ### Phase 2: Edit Endpoint and Status Control
 
 #### Automated
 
-- [ ] 2.1 All tests pass including `VisitStatusViewTest` (`uv run python manage.py test`)
-- [ ] 2.2 System check passes (`uv run python manage.py check`)
-- [ ] 2.3 Lint passes (`uv run ruff check .`)
+- [x] 2.1 All tests pass including `VisitStatusViewTest` (`uv run python manage.py test`)
+- [x] 2.2 System check passes (`uv run python manage.py check`)
+- [x] 2.3 Lint passes (`uv run ruff check .`)
 
 #### Manual
 
-- [ ] 2.4 HTMX POST with `visit_status=been-there` returns fragment with "Been there" active; DB updated
-- [ ] 2.5 POST with an unrecognised value → 400, row unchanged
-- [ ] 2.6 POST against another user's save → 404, row unchanged
-- [ ] 2.7 Anonymous POST → 302 to `/accounts/login/?next=...`
-- [ ] 2.8 GET on the endpoint → 405
+- [x] 2.4 HTMX POST with `visit_status=been-there` returns fragment with "Been there" active; DB updated
+- [x] 2.5 POST with an unrecognised value → 400, row unchanged
+- [x] 2.6 POST against another user's save → 404, row unchanged
+- [x] 2.7 Anonymous POST → 302 to `/accounts/login/?next=...`
+- [x] 2.8 GET on the endpoint → 405
 
 ### Phase 3: Feed Context Wiring
 

@@ -230,6 +230,87 @@ class UnsaveViewTest(TestCase):
         self.assertRedirects(response, reverse("attraction-list"))
 
 
+class VisitStatusViewTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.attraction = make_attraction("Status Endpoint Attraction")
+        cls.other_attraction = make_attraction("Unsaved Attraction")
+        cls.owner = User.objects.create_user("statusowner", password="testpass123!")
+        cls.intruder = User.objects.create_user("statusintruder", password="testpass123!")
+        cls.save_record = UserSavedAttraction.objects.create(user=cls.owner, attraction=cls.attraction)
+
+    def status_url(self, pk):
+        return reverse("attraction-status", args=[pk])
+
+    def current_status(self):
+        self.save_record.refresh_from_db()
+        return self.save_record.visit_status
+
+    def test_anonymous_post_redirects_to_login_and_does_not_write(self):
+        response = self.client.post(self.status_url(self.attraction.pk), {"visit_status": "been-there"})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+        self.assertEqual(self.current_status(), VisitStatus.WANT_TO_GO)
+
+    def test_owner_post_persists_been_there(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(self.status_url(self.attraction.pk), {"visit_status": "been-there"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.current_status(), VisitStatus.BEEN_THERE)
+
+    def test_other_user_post_returns_404_and_does_not_write(self):
+        # Invariant IN-03: a save belongs solely to its owner.
+        self.client.force_login(self.intruder)
+        response = self.client.post(self.status_url(self.attraction.pk), {"visit_status": "been-there"})
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.current_status(), VisitStatus.WANT_TO_GO)
+
+    def test_unrecognised_value_returns_400_and_does_not_write(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(self.status_url(self.attraction.pk), {"visit_status": "nonsense"})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.current_status(), VisitStatus.WANT_TO_GO)
+
+    def test_missing_value_returns_400_and_does_not_write(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(self.status_url(self.attraction.pk), {})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.current_status(), VisitStatus.WANT_TO_GO)
+
+    def test_attraction_not_saved_returns_404(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(self.status_url(self.other_attraction.pk), {"visit_status": "been-there"})
+        self.assertEqual(response.status_code, 404)
+
+    def test_nonexistent_pk_returns_404(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(self.status_url(99999), {"visit_status": "been-there"})
+        self.assertEqual(response.status_code, 404)
+
+    def test_htmx_post_renders_new_active_state(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(
+            self.status_url(self.attraction.pk),
+            {"visit_status": "been-there"},
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Been there")
+        self.assertContains(response, 'aria-pressed="true"')
+        # The saved branch rendered, so unsave is still reachable from the swapped fragment.
+        self.assertContains(response, reverse("attraction-unsave", args=[self.attraction.pk]))
+
+    def test_non_htmx_post_redirects_to_list(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(self.status_url(self.attraction.pk), {"visit_status": "been-there"})
+        self.assertRedirects(response, reverse("attraction-list"))
+
+    def test_get_is_not_allowed(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self.status_url(self.attraction.pk))
+        self.assertEqual(response.status_code, 405)
+
+
 class SaveAcrossAuthTest(TestCase):
     @classmethod
     def setUpTestData(cls):
