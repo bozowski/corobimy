@@ -63,8 +63,29 @@ DATABASE_URL=postgres://<user>:<password>@<host>/<db>
 
 ## Running tests
 
+The Python suite is Django's built-in runner (see `context/foundation/test-plan.md` §4).
+Tests live in each app's `tests.py`, which Django auto-discovers:
+
 ```bash
-uv run pytest
+uv run python manage.py test
+```
+
+`manage.py` does not load `.env`, so `SECRET_KEY` must be present in the environment
+(settings raises `ImproperlyConfigured` without it):
+
+```bash
+SECRET_KEY=dev-only DEBUG=True uv run python manage.py test
+```
+
+> `uv run pytest` collects **zero** tests — pytest's default discovery pattern is
+> `test_*.py`, which does not match Django's `tests.py`. Use the command above.
+
+Browser-level (E2E) tests run under Playwright. `playwright.config.ts` starts the dev
+server itself (with its own `SECRET_KEY`), so no extra setup is needed:
+
+```bash
+npm install          # first time only
+npm run test:e2e     # or: npm run test:e2e:ui
 ```
 
 ## Code quality
