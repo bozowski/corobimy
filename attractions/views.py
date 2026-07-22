@@ -1,9 +1,10 @@
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from attractions.filters import AttractionFilter
-from attractions.models import Attraction, UserSavedAttraction
+from attractions.models import Attraction, UserSavedAttraction, VisitStatus
 
 PAGE_SIZE = 6
 
@@ -19,11 +20,16 @@ def attraction_list(request):
     page_attractions = list(qs[offset : offset + PAGE_SIZE])
     if request.user.is_authenticated:
         page_pks = [a.pk for a in page_attractions]
-        saved_pks = set(
+        status_by_pk = dict(
             UserSavedAttraction.objects.filter(user=request.user, attraction_id__in=page_pks).values_list(
-                "attraction_id", flat=True
+                "attraction_id", "visit_status"
             )
         )
+        saved_pks = set(status_by_pk)
+        # Django templates cannot subscript a dict by a variable key, so per-card status
+        # rides on the instance. page_attractions is already a list, so this survives.
+        for attraction in page_attractions:
+            attraction.saved_visit_status = status_by_pk.get(attraction.pk)
     else:
         saved_pks = set()
     context = {
@@ -62,6 +68,30 @@ def unsave_attraction(request, pk):
             {
                 "attraction": attraction,
                 "saved_pks": set(),  # empty → partial renders the Save branch
+            },
+        )
+    return redirect("attraction-list")
+
+
+@require_POST
+@login_required
+def update_visit_status(request, pk):
+    # Fetch the save row, not the attraction: ownership and existence resolve in one
+    # lookup, so another user's row 404s identically to a nonexistent one.
+    saved = get_object_or_404(UserSavedAttraction, attraction_id=pk, user=request.user)
+    visit_status = request.POST.get("visit_status")
+    if visit_status not in VisitStatus.values:
+        return HttpResponseBadRequest("Invalid visit status")
+    saved.visit_status = visit_status
+    saved.save(update_fields=["visit_status"])
+    if request.htmx:
+        return render(
+            request,
+            "attractions/partials/save_button.html",
+            {
+                "attraction": saved.attraction,
+                "saved_pks": {saved.attraction_id},
+                "visit_status": saved.visit_status,
             },
         )
     return redirect("attraction-list")
