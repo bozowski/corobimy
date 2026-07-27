@@ -354,30 +354,30 @@ Not applicable — no model or schema changes in this plan.
 
 #### Automated
 
-- [x] 1.1 Django template loads without error: `uv run python manage.py check`
-- [x] 1.2 Full test suite passes unchanged: `uv run pytest`
-- [x] 1.3 Lint passes: `uv run ruff check .`
-- [x] 1.4 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 1.1 Django template loads without error: `uv run python manage.py check` — 26ff6c6
+- [x] 1.2 Full test suite passes unchanged: `uv run pytest` — 26ff6c6
+- [x] 1.3 Lint passes: `uv run ruff check .` — 26ff6c6
+- [x] 1.4 E2E suite passes unchanged: `npm run test:e2e` — 26ff6c6
 
 #### Manual
 
-- [x] 1.5 Header renders correctly at desktop and mobile widths, brand color reads clearly against white
-- [x] 1.6 Tab-key navigation shows a visible focus ring on the Login link and Logout button
-- [x] 1.7 No visual regression on any other page
+- [x] 1.5 Header renders correctly at desktop and mobile widths, brand color reads clearly against white — 26ff6c6
+- [x] 1.6 Tab-key navigation shows a visible focus ring on the Login link and Logout button — 26ff6c6
+- [x] 1.7 No visual regression on any other page — 26ff6c6
 
 ### Phase 2: Shared attraction-card partial
 
 #### Automated
 
-- [ ] 2.1 Template names still used exactly as before (assertTemplateUsed checks pass)
-- [ ] 2.2 Full test suite passes: `uv run pytest`
-- [ ] 2.3 Lint passes: `uv run ruff check .`
-- [ ] 2.4 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 2.1 Template names still used exactly as before (assertTemplateUsed checks pass)
+- [x] 2.2 Full test suite passes: `uv run pytest`
+- [x] 2.3 Lint passes: `uv run ruff check .`
+- [x] 2.4 E2E suite passes unchanged: `npm run test:e2e`
 
 #### Manual
 
-- [ ] 2.5 Full page load, HTMX filter change, and Load More all render visually identical cards to before this phase
-- [ ] 2.6 Card hover shows the new shadow transition
+- [x] 2.5 Full page load, HTMX filter change, and Load More all render visually identical cards to before this phase
+- [x] 2.6 Card hover shows the new shadow transition
 
 ### Phase 3: Card polish — category color, description clamp, empty states
 
