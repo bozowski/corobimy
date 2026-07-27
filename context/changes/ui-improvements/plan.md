@@ -411,26 +411,26 @@ Not applicable — no model or schema changes in this plan.
 
 #### Automated
 
-- [x] 5.1 Full test suite passes: `uv run pytest`
-- [x] 5.2 Lint passes: `uv run ruff check .`
-- [x] 5.3 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 5.1 Full test suite passes: `uv run pytest` — af3607f
+- [x] 5.2 Lint passes: `uv run ruff check .` — af3607f
+- [x] 5.3 E2E suite passes unchanged: `npm run test:e2e` — af3607f
 
 #### Manual
 
-- [x] 5.4 Login, register, and logged-out pages render visually consistent with each other and the new tokens
-- [x] 5.5 Tab through each form; labels visibly associated with inputs, focus rings visible
-- [x] 5.6 Register → login → logout round-trip works end-to-end in a real browser
+- [x] 5.4 Login, register, and logged-out pages render visually consistent with each other and the new tokens — af3607f
+- [x] 5.5 Tab through each form; labels visibly associated with inputs, focus rings visible — af3607f
+- [x] 5.6 Register → login → logout round-trip works end-to-end in a real browser — af3607f
 
 ### Phase 6: Save/visit-status visual refresh
 
 #### Automated
 
-- [ ] 6.1 Full test suite passes, including regex-based FeedVisitStatusTest suite: `uv run pytest`
-- [ ] 6.2 Lint passes: `uv run ruff check .`
-- [ ] 6.3 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 6.1 Full test suite passes, including regex-based FeedVisitStatusTest suite: `uv run pytest`
+- [x] 6.2 Lint passes: `uv run ruff check .`
+- [x] 6.3 E2E suite passes unchanged: `npm run test:e2e`
 
 #### Manual
 
-- [ ] 6.4 Saving, toggling want-to-go/been-there, and unsaving all show correct, visually distinct states
-- [ ] 6.5 Rapid double-clicking any of the three controls does not produce duplicate requests or inconsistent state
-- [ ] 6.6 Colors remain legible/accessible against the card's white background
+- [x] 6.4 Saving, toggling want-to-go/been-there, and unsaving all show correct, visually distinct states
+- [x] 6.5 Rapid double-clicking any of the three controls does not produce duplicate requests or inconsistent state
+- [x] 6.6 Colors remain legible/accessible against the card's white background
