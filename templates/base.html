@@ -6,21 +6,88 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Discover Kraków{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+          borderRadius: {
+            card: '0.75rem',
+            control: '0.5rem',
+          },
+        },
+      },
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer components {
+      .focus-ring {
+        @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2;
+      }
+      .card {
+        @apply bg-white border border-gray-200 rounded-card p-4 shadow-sm transition-shadow duration-150 hover:shadow-md;
+      }
+      .auth-card {
+        @apply bg-white rounded-card shadow-sm p-8 w-full max-w-md;
+      }
+      .btn-primary {
+        @apply bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-control px-4 py-2 transition-colors focus-ring;
+      }
+      .btn-primary-compact {
+        @apply bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-control px-3 py-1.5 transition-colors focus-ring;
+      }
+      .btn-toggle {
+        @apply text-xs px-2 py-1 rounded-control border transition-colors cursor-pointer focus-ring;
+      }
+      .btn-toggle-active {
+        @apply bg-primary-600 text-white border-primary-600;
+      }
+      .btn-toggle-inactive {
+        @apply bg-white text-gray-600 border-gray-300 hover:bg-gray-50;
+      }
+      .btn-toggle-done {
+        @apply bg-green-600 text-white border-green-600;
+      }
+      .btn-saved {
+        @apply rounded-full border border-green-200 bg-green-50 px-3 py-1 text-sm font-medium text-green-700 transition-colors hover:bg-green-100 focus-ring;
+      }
+      .pill {
+        @apply inline-block text-xs font-medium px-2 py-0.5 rounded-full;
+      }
+      .auth-card input[type="text"],
+      .auth-card input[type="password"],
+      .auth-card input[type="email"] {
+        @apply w-full rounded-control border border-gray-300 px-3 py-2 text-sm text-gray-900 focus-ring focus:border-primary-600;
+      }
+    }
+    .htmx-indicator {
+      opacity: 0;
+    }
+    .htmx-request .htmx-indicator,
+    .htmx-request.htmx-indicator {
+      opacity: 1;
+    }
+  </style>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   {% htmx_script %}
   <header class="bg-white border-b border-gray-200">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-      <a href="{% url 'attraction-list' %}" class="text-lg font-semibold text-gray-900">Discover Kraków</a>
+      <a href="{% url 'attraction-list' %}" class="text-lg font-semibold text-primary-700 focus-ring rounded-control">Discover Kraków</a>
       <div class="flex items-center gap-4 text-sm">
         {% if user.is_authenticated %}
           <span class="text-gray-600">Hi, {{ user.username }}</span>
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
-            <button type="submit" class="text-gray-700 hover:text-gray-900 font-medium">Logout</button>
+            <button type="submit" class="text-gray-700 hover:text-gray-900 font-medium focus-ring rounded-control">Logout</button>
           </form>
         {% else %}
-          <a href="{% url 'login' %}?next={{ request.path }}" class="text-gray-700 hover:text-gray-900 font-medium">Login</a>
+          <a href="{% url 'login' %}?next={{ request.path }}" class="text-gray-700 hover:text-gray-900 font-medium focus-ring rounded-control">Login</a>
         {% endif %}
       </div>
     </div>
