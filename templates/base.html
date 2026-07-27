@@ -53,6 +53,11 @@
       .pill {
         @apply inline-block text-xs font-medium px-2 py-0.5 rounded-full;
       }
+      .auth-card input[type="text"],
+      .auth-card input[type="password"],
+      .auth-card input[type="email"] {
+        @apply w-full rounded-control border border-gray-300 px-3 py-2 text-sm text-gray-900 focus-ring focus:border-primary-600;
+      }
     }
     .htmx-indicator {
       opacity: 0;

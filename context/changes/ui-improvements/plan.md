@@ -397,29 +397,29 @@ Not applicable — no model or schema changes in this plan.
 
 #### Automated
 
-- [x] 4.1 Full test suite passes: `uv run pytest`
-- [x] 4.2 Lint passes: `uv run ruff check .`
-- [x] 4.3 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 4.1 Full test suite passes: `uv run pytest` — 2e9bfaa
+- [x] 4.2 Lint passes: `uv run ruff check .` — 2e9bfaa
+- [x] 4.3 E2E suite passes unchanged: `npm run test:e2e` — 2e9bfaa
 
 #### Manual
 
-- [x] 4.4 Category select is visibly styled, keyboard-focusable with a visible ring, filtering still works
-- [x] 4.5 Rapid double-clicking Load More does not append duplicate cards
-- [x] 4.6 A brief spinner is visible during filter/Load-more requests
+- [x] 4.4 Category select is visibly styled, keyboard-focusable with a visible ring, filtering still works — 2e9bfaa
+- [x] 4.5 Rapid double-clicking Load More does not append duplicate cards — 2e9bfaa
+- [x] 4.6 A brief spinner is visible during filter/Load-more requests — 2e9bfaa
 
 ### Phase 5: Auth pages polish
 
 #### Automated
 
-- [ ] 5.1 Full test suite passes: `uv run pytest`
-- [ ] 5.2 Lint passes: `uv run ruff check .`
-- [ ] 5.3 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 5.1 Full test suite passes: `uv run pytest`
+- [x] 5.2 Lint passes: `uv run ruff check .`
+- [x] 5.3 E2E suite passes unchanged: `npm run test:e2e`
 
 #### Manual
 
-- [ ] 5.4 Login, register, and logged-out pages render visually consistent with each other and the new tokens
-- [ ] 5.5 Tab through each form; labels visibly associated with inputs, focus rings visible
-- [ ] 5.6 Register → login → logout round-trip works end-to-end in a real browser
+- [x] 5.4 Login, register, and logged-out pages render visually consistent with each other and the new tokens
+- [x] 5.5 Tab through each form; labels visibly associated with inputs, focus rings visible
+- [x] 5.6 Register → login → logout round-trip works end-to-end in a real browser
 
 ### Phase 6: Save/visit-status visual refresh
 
