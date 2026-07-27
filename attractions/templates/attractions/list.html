@@ -18,6 +18,7 @@
   >
     <label for="{{ filter.form.category.id_for_label }}" class="text-sm font-medium text-gray-700">Category</label>
     {{ filter.form.category }}
+    {% for error in filter.form.category.errors %}<p class="text-sm text-red-600">{{ error }}</p>{% endfor %}
     <span id="filter-indicator" class="htmx-indicator text-sm text-gray-500">Loading…</span>
     <button type="submit" class="sr-only">Filter</button>
   </form>
