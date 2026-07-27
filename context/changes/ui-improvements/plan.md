@@ -369,29 +369,29 @@ Not applicable — no model or schema changes in this plan.
 
 #### Automated
 
-- [x] 2.1 Template names still used exactly as before (assertTemplateUsed checks pass)
-- [x] 2.2 Full test suite passes: `uv run pytest`
-- [x] 2.3 Lint passes: `uv run ruff check .`
-- [x] 2.4 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 2.1 Template names still used exactly as before (assertTemplateUsed checks pass) — 44ed01c
+- [x] 2.2 Full test suite passes: `uv run pytest` — 44ed01c
+- [x] 2.3 Lint passes: `uv run ruff check .` — 44ed01c
+- [x] 2.4 E2E suite passes unchanged: `npm run test:e2e` — 44ed01c
 
 #### Manual
 
-- [x] 2.5 Full page load, HTMX filter change, and Load More all render visually identical cards to before this phase
-- [x] 2.6 Card hover shows the new shadow transition
+- [x] 2.5 Full page load, HTMX filter change, and Load More all render visually identical cards to before this phase — 44ed01c
+- [x] 2.6 Card hover shows the new shadow transition — 44ed01c
 
 ### Phase 3: Card polish — category color, description clamp, empty states
 
 #### Automated
 
-- [ ] 3.1 Full test suite passes, including the empty-state substring check: `uv run pytest`
-- [ ] 3.2 Lint passes: `uv run ruff check .`
-- [ ] 3.3 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 3.1 Full test suite passes, including the empty-state substring check: `uv run pytest`
+- [x] 3.2 Lint passes: `uv run ruff check .`
+- [x] 3.3 E2E suite passes unchanged: `npm run test:e2e`
 
 #### Manual
 
-- [ ] 3.4 Each category shows a visually distinct pill color
-- [ ] 3.5 Long descriptions truncate evenly with line-clamp-3
-- [ ] 3.6 Filtering to a zero-result category shows the improved empty state with required text still present
+- [x] 3.4 Each category shows a visually distinct pill color
+- [x] 3.5 Long descriptions truncate evenly with line-clamp-3
+- [x] 3.6 Filtering to a zero-result category shows the improved empty state with required text still present
 
 ### Phase 4: Filter styling & htmx loading states (filter + Load more)
 
