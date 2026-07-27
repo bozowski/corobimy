@@ -383,29 +383,29 @@ Not applicable — no model or schema changes in this plan.
 
 #### Automated
 
-- [x] 3.1 Full test suite passes, including the empty-state substring check: `uv run pytest`
-- [x] 3.2 Lint passes: `uv run ruff check .`
-- [x] 3.3 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 3.1 Full test suite passes, including the empty-state substring check: `uv run pytest` — 2110d27
+- [x] 3.2 Lint passes: `uv run ruff check .` — 2110d27
+- [x] 3.3 E2E suite passes unchanged: `npm run test:e2e` — 2110d27
 
 #### Manual
 
-- [x] 3.4 Each category shows a visually distinct pill color
-- [x] 3.5 Long descriptions truncate evenly with line-clamp-3
-- [x] 3.6 Filtering to a zero-result category shows the improved empty state with required text still present
+- [x] 3.4 Each category shows a visually distinct pill color — 2110d27
+- [x] 3.5 Long descriptions truncate evenly with line-clamp-3 — 2110d27
+- [x] 3.6 Filtering to a zero-result category shows the improved empty state with required text still present — 2110d27
 
 ### Phase 4: Filter styling & htmx loading states (filter + Load more)
 
 #### Automated
 
-- [ ] 4.1 Full test suite passes: `uv run pytest`
-- [ ] 4.2 Lint passes: `uv run ruff check .`
-- [ ] 4.3 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 4.1 Full test suite passes: `uv run pytest`
+- [x] 4.2 Lint passes: `uv run ruff check .`
+- [x] 4.3 E2E suite passes unchanged: `npm run test:e2e`
 
 #### Manual
 
-- [ ] 4.4 Category select is visibly styled, keyboard-focusable with a visible ring, filtering still works
-- [ ] 4.5 Rapid double-clicking Load More does not append duplicate cards
-- [ ] 4.6 A brief spinner is visible during filter/Load-more requests
+- [x] 4.4 Category select is visibly styled, keyboard-focusable with a visible ring, filtering still works
+- [x] 4.5 Rapid double-clicking Load More does not append duplicate cards
+- [x] 4.6 A brief spinner is visible during filter/Load-more requests
 
 ### Phase 5: Auth pages polish
 

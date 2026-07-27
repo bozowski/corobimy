@@ -17,9 +17,12 @@
       hx-get="{% url 'attraction-list' %}?offset={{ next_offset }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
       hx-target="#attraction-grid"
       hx-swap="beforeend"
-      class="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+      hx-disabled-elt="this"
+      hx-indicator="#load-more-indicator"
+      class="btn-primary-compact"
     >
       Load more
     </button>
+    <span id="load-more-indicator" class="htmx-indicator ml-2 text-sm text-gray-500">Loading…</span>
   {% endif %}
 </div>
