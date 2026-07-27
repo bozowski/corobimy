@@ -425,12 +425,12 @@ Not applicable — no model or schema changes in this plan.
 
 #### Automated
 
-- [x] 6.1 Full test suite passes, including regex-based FeedVisitStatusTest suite: `uv run pytest`
-- [x] 6.2 Lint passes: `uv run ruff check .`
-- [x] 6.3 E2E suite passes unchanged: `npm run test:e2e`
+- [x] 6.1 Full test suite passes, including regex-based FeedVisitStatusTest suite: `uv run pytest` — 5c33932
+- [x] 6.2 Lint passes: `uv run ruff check .` — 5c33932
+- [x] 6.3 E2E suite passes unchanged: `npm run test:e2e` — 5c33932
 
 #### Manual
 
-- [x] 6.4 Saving, toggling want-to-go/been-there, and unsaving all show correct, visually distinct states
-- [x] 6.5 Rapid double-clicking any of the three controls does not produce duplicate requests or inconsistent state
-- [x] 6.6 Colors remain legible/accessible against the card's white background
+- [x] 6.4 Saving, toggling want-to-go/been-there, and unsaving all show correct, visually distinct states — 5c33932
+- [x] 6.5 Rapid double-clicking any of the three controls does not produce duplicate requests or inconsistent state — 5c33932
+- [x] 6.6 Colors remain legible/accessible against the card's white background — 5c33932
